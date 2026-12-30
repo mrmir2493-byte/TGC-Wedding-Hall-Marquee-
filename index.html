@@ -4,252 +4,494 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>TGC Wedding Hall & Marquee</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-  :root{--emerald:#0b4d3b;--emerald-dark:#073427;--gold:#c9a227;--gold-light:#e8d28a;--bg:#faf8f3;--text:#1f2a26;--muted:#6b7570;--white:#fff;--border:#ece7d8;--danger:#b03a2e;--ok:#1e6b3a;--warn:#a8720a;--radius:14px;--shadow:0 8px 24px rgba(11,77,59,.08)}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
-  img{max-width:100%;display:block}
-  .hidden{display:none!important}
-  .muted{color:var(--muted);font-size:.9rem}
+/* =====================================================================
+   DESIGN TOKENS
+   ===================================================================== */
+:root{
+  --em:#0b4d3b; --em-d:#062a21; --em-l:#16775a;
+  --gold:#c9a227; --gold-l:#ecd58b; --gold-soft:rgba(201,162,39,.14);
+  --cream:#fbf9f4; --ink:#17221e; --mute:#6f7a75; --line:#ebe5d4;
+  --white:#ffffff; --ok:#1f7a48; --warn:#b07a12; --bad:#b03a2e;
+  --r:18px; --r-sm:12px;
+  --sh-sm:0 2px 8px rgba(6,42,33,.06);
+  --sh:0 18px 40px -18px rgba(6,42,33,.28);
+  --sh-lg:0 30px 70px -25px rgba(6,42,33,.45);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
 
-  /* ---------- public ---------- */
-  header{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--border)}
-  .nav{max-width:1200px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
-  .logo{font-weight:700;font-size:1.4rem;color:var(--emerald);letter-spacing:1px}
-  .logo span{color:var(--gold)}
-  .nav ul{display:flex;gap:22px;list-style:none}
-  .nav a{text-decoration:none;color:var(--text);font-weight:500;font-size:.95rem}
-  .nav a:hover{color:var(--gold)}
-  .menu-btn{display:none;background:none;border:none;font-size:1.6rem;cursor:pointer;color:var(--emerald)}
-  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:transform .2s,background .2s;font-size:1rem;font-family:inherit}
-  .btn:hover{transform:translateY(-2px)}
-  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
-  .btn-gold{background:var(--gold);color:var(--emerald-dark)}
-  .btn-gold:hover{background:var(--gold-light)}
-  .btn-outline{border:2px solid var(--gold-light);color:var(--white);background:transparent;margin-left:10px}
-  .btn-emerald{background:var(--emerald);color:var(--white);width:100%}
-  .btn-emerald:hover{background:var(--emerald-dark)}
-  .btn-ghost{background:#f3efe0;color:var(--emerald)}
-  .btn-danger{background:#fbe9e7;color:var(--danger)}
-  .btn-sm{padding:6px 12px;font-size:.8rem;width:auto;transform:none}
-  .btn-sm:hover{transform:none}
-  .hero{background:linear-gradient(135deg,rgba(7,52,39,.92),rgba(11,77,59,.75)),url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80") center/cover;color:var(--white);text-align:center;padding:120px 20px}
-  .hero h1{font-size:clamp(2rem,5vw,3.4rem);font-family:Georgia,serif;margin-bottom:14px}
-  .hero h1 span{color:var(--gold-light)}
-  .hero p{max-width:620px;margin:0 auto 30px;font-size:1.1rem;opacity:.92}
-  section{padding:80px 20px}
-  .container{max-width:1200px;margin:auto}
-  .section-title{text-align:center;margin-bottom:44px}
-  .section-title h2{font-family:Georgia,serif;font-size:clamp(1.7rem,3.5vw,2.4rem);color:var(--emerald)}
-  .section-title p{color:var(--muted);margin-top:8px}
-  .divider{width:70px;height:3px;background:var(--gold);margin:14px auto 0;border-radius:4px}
-  .alt{background:var(--white)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}
-  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:transform .25s}
-  .card:hover{transform:translateY(-6px)}
-  .card img{height:210px;width:100%;object-fit:cover;background:#eee}
-  .card-body{padding:22px}
-  .card-body h3{color:var(--emerald);margin-bottom:6px;font-size:1.2rem}
-  .card-body p{color:var(--muted);font-size:.95rem}
-  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-  .tag{background:#f3efe0;color:var(--emerald);font-size:.78rem;padding:4px 10px;border-radius:999px}
-  .price{font-size:1.25rem;font-weight:700;color:var(--gold);margin-top:10px}
-  .package{border:1px solid var(--border);border-radius:var(--radius);padding:34px 26px;text-align:center;background:var(--white);transition:transform .25s}
-  .package:hover{transform:translateY(-6px)}
-  .package.featured{background:var(--emerald);color:var(--white);border-color:var(--emerald);box-shadow:0 16px 36px rgba(11,77,59,.3)}
-  .package h3{font-size:1.3rem;margin-bottom:8px}
-  .package .amount{font-size:2rem;color:var(--gold);font-weight:700;margin:12px 0}
-  .package.featured .amount{color:var(--gold-light)}
-  .package ul{list-style:none;margin:18px 0 24px;text-align:left}
-  .package li{padding:7px 0;border-bottom:1px dashed #ddd6bf;font-size:.95rem}
-  .package.featured li{border-color:rgba(255,255,255,.2)}
-  .package li::before{content:"✓ ";color:var(--gold);font-weight:700}
-  .booking-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:start}
-  .info-box{background:var(--emerald);color:var(--white);border-radius:var(--radius);padding:34px}
-  .info-box h3{font-family:Georgia,serif;font-size:1.6rem;margin-bottom:12px}
-  .info-box li{list-style:none;margin:10px 0;padding-left:26px;position:relative}
-  .info-box li::before{content:"◆";color:var(--gold-light);position:absolute;left:0}
-  form.booking{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:34px}
-  .auth-box{background:#f3efe0;border-radius:10px;padding:14px;margin-bottom:18px;font-size:.92rem}
-  .auth-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center}
-  .auth-inline input{padding:9px 12px;border:1.5px solid #ddd6bf;border-radius:10px;font-family:inherit}
-  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .field{margin-bottom:16px;display:flex;flex-direction:column}
-  .field label{font-size:.9rem;font-weight:600;margin-bottom:6px;color:var(--emerald-dark)}
-  .field input,.field select,.field textarea{padding:11px 14px;border:1.5px solid #ddd6bf;border-radius:10px;font-size:.97rem;font-family:inherit;background:#fffdf8}
-  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
-  .field textarea{min-height:80px;resize:vertical}
-  .error{color:var(--danger);font-size:.85rem;min-height:18px;margin-top:4px}
-  .status{margin-top:16px;padding:14px;border-radius:10px;display:none;font-size:.95rem}
-  .status.ok{display:block;background:#e6f4ea;color:var(--ok)}
-  .status.bad{display:block;background:#fbe9e7;color:var(--danger)}
-  .note{font-size:.88rem;color:var(--muted);margin-top:6px}
-  .estimate{background:#f3efe0;color:var(--emerald-dark);padding:12px 14px;border-radius:10px;margin-bottom:16px;font-weight:600}
-  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;text-align:center}
-  .contact-card{background:var(--white);padding:28px 20px;border-radius:var(--radius);box-shadow:var(--shadow)}
-  .contact-card h4{color:var(--emerald);margin-bottom:6px}
-  .contact-card p{color:var(--muted)}
-  footer{background:var(--emerald-dark);color:#d9e5df;text-align:center;padding:30px 20px;font-size:.9rem}
-  footer strong{color:var(--gold-light)}
-  footer a{color:var(--gold-light)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+img{max-width:100%;display:block}
+button,input,select,textarea{font-family:inherit}
+.hidden{display:none!important}
+.muted{color:var(--mute)}
+.page-enter{animation:fadeIn .5s var(--ease) both}
 
-  /* ---------- login ---------- */
-  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));padding:20px}
-  .login-card{background:var(--white);width:100%;max-width:400px;border-radius:var(--radius);padding:36px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
-  .login-card .logo{text-align:center}
-  .login-card p{text-align:center;margin-bottom:22px}
-  .back-link{display:block;text-align:center;margin-top:16px;color:var(--emerald);font-size:.9rem}
+/* =====================================================================
+   KEYFRAMES
+   ===================================================================== */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes zoomSlow{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(8deg)}}
+@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes grow{from{height:0}to{height:var(--h)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.0),0 24px 60px -20px rgba(11,77,59,.5)}50%{box-shadow:0 0 0 6px rgba(201,162,39,.12),0 30px 70px -20px rgba(11,77,59,.6)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,162,39,.6)}70%{box-shadow:0 0 0 10px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
 
-  /* ---------- admin ---------- */
-  .admin{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-  .sidebar{background:var(--emerald-dark);color:#d9e5df;padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
-  .sidebar .logo{color:var(--white);padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px;font-size:1.1rem}
-  .sidebar nav{display:flex;flex-direction:column;gap:4px;flex:1}
-  .sidebar nav button{background:none;border:none;color:#d9e5df;text-align:left;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:.95rem;font-family:inherit}
-  .sidebar nav button:hover{background:rgba(255,255,255,.06)}
-  .sidebar nav button.active{background:var(--gold);color:var(--emerald-dark);font-weight:600}
-  .side-foot{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
-  .side-foot a{color:var(--gold-light);font-size:.9rem;text-decoration:none}
-  .admin-main{padding:26px;min-width:0}
-  .admin-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
-  .admin-top h2{font-family:Georgia,serif;color:var(--emerald);font-size:1.7rem}
-  .warn-bar{background:#fdf3d8;color:var(--warn);padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:.92rem}
-  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-  .toolbar select{padding:9px 12px;border:1.5px solid #ddd6bf;border-radius:10px;font-family:inherit;background:var(--white)}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:22px}
-  .stat{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--gold)}
-  .stat small{color:var(--muted);font-size:.82rem}
-  .stat strong{display:block;font-size:1.45rem;color:var(--emerald);margin-top:4px}
-  .panel{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:22px}
-  .panel h3{color:var(--emerald);margin-bottom:14px;font-size:1.1rem}
-  .table-wrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.92rem}
-  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
-  th{color:var(--emerald);font-weight:600;background:#faf7ee;white-space:nowrap}
-  .actions{display:flex;gap:6px;flex-wrap:wrap}
-  .thumb{width:56px;height:40px;object-fit:cover;border-radius:8px;background:#eee}
-  .empty{text-align:center;color:var(--muted);padding:30px 10px}
-  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
-  .badge.pending{background:#fdf3d8;color:var(--warn)}
-  .badge.confirmed{background:#e6f4ea;color:var(--ok)}
-  .badge.completed{background:#e4eefb;color:#2a5d9c}
-  .badge.rejected,.badge.cancelled{background:#fbe9e7;color:var(--danger)}
-  .bars{display:flex;align-items:flex-end;gap:14px;height:220px;padding-top:24px}
-  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
-  .bar{width:100%;max-width:60px;background:linear-gradient(var(--gold),var(--emerald));border-radius:8px 8px 0 0;min-height:4px;position:relative}
-  .bar span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;color:var(--emerald)}
-  .bar-col small{margin-top:6px;color:var(--muted);font-size:.78rem}
-  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-  .cal-wd{text-align:center;font-size:.8rem;color:var(--muted);font-weight:600;padding:4px}
-  .cal-cell{min-height:74px;background:#faf7ee;border-radius:10px;padding:6px;font-size:.85rem;display:flex;flex-direction:column;gap:3px;overflow:hidden}
-  .cal-cell.empty{background:transparent}
-  .cal-cell.has{background:#f3efe0}
-  .dot{font-size:.7rem;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dot.pending{background:#fdf3d8;color:var(--warn)}
-  .dot.confirmed{background:#d4ecd9;color:var(--ok)}
-  .dot.completed{background:#e4eefb;color:#2a5d9c}
-  .legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:12px;flex-wrap:wrap}
-  .inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
-  .inline-form .field{margin-bottom:0}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .form-msg{color:var(--danger);font-size:.9rem;min-height:20px;margin-top:6px}
-  .modal-bg{position:fixed;inset:0;background:rgba(7,52,39,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
-  .modal{background:var(--white);border-radius:var(--radius);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
-  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-  .modal-head h3{color:var(--emerald);font-size:1.2rem}
-  .modal-head button{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
-  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
-  .modal-actions .btn{width:auto}
+/* =====================================================================
+   REVEAL ON SCROLL
+   ===================================================================== */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
 
-  @media (max-width:860px){
-    .booking-wrap{grid-template-columns:1fr}
-    .menu-btn{display:block}
-    .nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--white);padding:20px;gap:16px;border-bottom:1px solid var(--border)}
-    .nav ul.open{display:flex}
-    .hero{padding:90px 20px}
-    .btn-outline{margin:10px 0 0 0;display:inline-block}
-    .admin{grid-template-columns:1fr}
-    .sidebar{position:static;height:auto;padding:14px}
-    .sidebar .logo{padding-bottom:10px;margin-bottom:10px}
-    .sidebar nav{flex-direction:row;overflow-x:auto}
-    .sidebar nav button{white-space:nowrap}
-    .side-foot{flex-direction:row;justify-content:space-between;padding-top:10px}
-  }
-  @media (max-width:520px){
-    .form-row,.grid2{grid-template-columns:1fr}
-    form.booking,.info-box{padding:22px}
-    section{padding:60px 16px}
-    .admin-main{padding:16px}
-    .cal-cell{min-height:56px}
-    .cal-cell .dot{display:none}
-  }
+/* =====================================================================
+   BUTTONS
+   ===================================================================== */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;border-radius:999px;font-weight:600;font-size:.95rem;border:none;cursor:pointer;text-decoration:none;transition:transform .35s var(--spring),box-shadow .35s var(--ease),background .3s,color .3s;overflow:hidden;white-space:nowrap}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn:hover::after{transform:translateX(120%)}
+.btn:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+.btn:disabled::after{display:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e0b84a);color:var(--em-d)}
+.btn-gold:hover{box-shadow:0 14px 34px -10px rgba(201,162,39,.7)}
+.btn-em{background:linear-gradient(135deg,var(--em),var(--em-l));color:#fff}
+.btn-em:hover{box-shadow:0 14px 34px -10px rgba(11,77,59,.6)}
+.btn-glass{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+.btn-glass:hover{background:rgba(255,255,255,.16);border-color:var(--gold-l)}
+.btn-soft{background:var(--gold-soft);color:var(--em)}
+.btn-soft:hover{background:rgba(201,162,39,.25)}
+.btn-danger{background:#fbe9e7;color:var(--bad)}
+.btn-danger:hover{background:#f7d5d0}
+.btn-block{width:100%}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+.btn-sm:hover{transform:translateY(-1px)}
+.btn.loading{color:transparent!important;pointer-events:none}
+.btn.loading::before{content:"";position:absolute;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;color:#fff}
+
+/* =====================================================================
+   PUBLIC HEADER
+   ===================================================================== */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .4s var(--ease),box-shadow .4s var(--ease),padding .4s var(--ease),backdrop-filter .4s;padding:18px 0;animation:fadeDown .8s var(--ease) both}
+.topbar.scrolled{background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(160%);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(6,42,33,.25);padding:12px 0}
+.nav{max-width:1200px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:"Playfair Display",serif;font-weight:700;font-size:1.45rem;letter-spacing:.5px;color:#fff;text-decoration:none;transition:color .4s}
+.topbar.scrolled .brand{color:var(--em)}
+.brand i{font-style:normal;color:var(--gold)}
+.nav-links{display:flex;gap:6px;list-style:none;align-items:center}
+.nav-links a{position:relative;display:block;padding:8px 14px;color:rgba(255,255,255,.92);text-decoration:none;font-weight:500;font-size:.93rem;transition:color .3s}
+.topbar.scrolled .nav-links a{color:var(--ink)}
+.nav-links a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--gold);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.menu-btn{display:none;background:none;border:none;width:42px;height:42px;border-radius:12px;cursor:pointer;color:#fff;font-size:1.3rem;transition:background .3s}
+.topbar.scrolled .menu-btn{color:var(--em)}
+.menu-btn:hover{background:rgba(255,255,255,.12)}
+
+/* =====================================================================
+   HERO
+   ===================================================================== */
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;isolation:isolate}
+.hero-img{position:absolute;inset:-4%;z-index:-3;background:url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80") center/cover;animation:zoomSlow 14s var(--ease) both;transform:translate(var(--px,0),var(--py,0));transition:transform .4s linear}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,rgba(6,42,33,.35),rgba(6,42,33,.92)),linear-gradient(180deg,rgba(6,42,33,.2),rgba(6,42,33,.85))}
+.petals{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.petal{position:absolute;bottom:-40px;width:10px;height:14px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,var(--gold-l),var(--gold));opacity:.5;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.6}to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+.hero-inner{max-width:880px;padding:140px 22px 120px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;border:1px solid rgba(236,213,139,.45);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);animation:fadeUp .9s var(--ease) .1s both}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulseDot 2s infinite}
+.hero h1{font-size:clamp(2.6rem,6.4vw,5rem);line-height:1.08;margin:22px 0 18px;font-weight:700}
+.hero h1 .line{display:block;overflow:hidden}
+.hero h1 .line span{display:inline-block;animation:fadeUp 1s var(--ease) both}
+.hero h1 .line:nth-child(2) span{animation-delay:.15s;color:var(--gold-l);font-style:italic;font-weight:500}
+.hero p.lead{max-width:600px;margin:0 auto 36px;font-size:clamp(1rem,1.6vw,1.15rem);color:rgba(255,255,255,.86);animation:fadeUp 1s var(--ease) .35s both}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s var(--ease) .5s both}
+.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:20px;animation:fadeIn 1s 1s both}
+.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold-l);animation:scrollDot 1.8s var(--ease) infinite}
+@keyframes scrollDot{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
+
+/* =====================================================================
+   SECTIONS
+   ===================================================================== */
+section{position:relative;padding:110px 22px}
+.container{max-width:1200px;margin:auto}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 56px}
+.kicker{display:inline-block;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px}
+.sec-head h2{font-size:clamp(2rem,4vw,2.9rem);color:var(--em);line-height:1.15}
+.sec-head p{color:var(--mute);margin-top:14px;font-size:1.02rem}
+.divider{width:64px;height:3px;margin:20px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%;animation:gradientMove 4s linear infinite}
+.sec-alt{background:#fff}
+.sec-dark{background:linear-gradient(135deg,var(--em-d),var(--em));color:#fff;overflow:hidden}
+.sec-dark::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(201,162,39,.18),transparent 40%),radial-gradient(circle at 85% 80%,rgba(236,213,139,.12),transparent 40%);pointer-events:none}
+
+/* =====================================================================
+   HALL CARDS
+   ===================================================================== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:30px}
+.hall{position:relative;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-sm);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.hall:hover{transform:translateY(-10px);box-shadow:var(--sh-lg)}
+.hall .media{position:relative;height:240px;overflow:hidden}
+.hall .media img,.hall .ph{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.hall:hover .media img{transform:scale(1.1)}
+.ph{display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#e7efe9,#f5ecd0)}
+.hall .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,42,33,.55));opacity:.7;transition:opacity .6s}
+.hall:hover .media::after{opacity:1}
+.price-badge{position:absolute;left:16px;bottom:16px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--em);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.92rem;box-shadow:var(--sh-sm);transform:translateY(0);transition:transform .5s var(--spring)}
+.hall:hover .price-badge{transform:translateY(-4px)}
+.hall .body{padding:24px}
+.hall h3{font-size:1.35rem;color:var(--em);margin-bottom:6px}
+.hall .meta{color:var(--mute);font-size:.92rem;display:flex;gap:14px;flex-wrap:wrap}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-size:.76rem;padding:5px 11px;border-radius:999px;background:var(--gold-soft);color:var(--em);font-weight:500}
+.empty-state{grid-column:1/-1;text-align:center;padding:50px 20px;background:#fff;border-radius:var(--r);border:1px dashed var(--line);color:var(--mute)}
+
+/* =====================================================================
+   PACKAGES
+   ===================================================================== */
+.pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;align-items:stretch}
+.pkg{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:40px 30px;text-align:center;transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .4s;display:flex;flex-direction:column}
+.pkg:hover{transform:translateY(-10px);box-shadow:var(--sh-lg);border-color:var(--gold-l)}
+.pkg h3{font-size:1.45rem;color:var(--em)}
+.pkg .amount{font-family:"Playfair Display",serif;font-size:2.4rem;font-weight:700;color:var(--gold);margin:14px 0 6px}
+.pkg .per{font-size:.85rem;color:var(--mute);margin-bottom:22px}
+.pkg ul{list-style:none;margin:0 0 28px;text-align:left;flex:1}
+.pkg li{position:relative;padding:11px 0 11px 30px;border-bottom:1px dashed var(--line);font-size:.95rem;opacity:0;transform:translateX(-10px);animation:listIn .6s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes listIn{to{opacity:1;transform:none}}
+.pkg li::before{content:"";position:absolute;left:2px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--gold-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a227' stroke-width='3'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/10px no-repeat}
+.pkg.featured{background:linear-gradient(160deg,var(--em),var(--em-d));color:#fff;border-color:transparent;animation:glow 3.5s ease-in-out infinite}
+.pkg.featured h3{color:#fff}
+.pkg.featured .amount{color:var(--gold-l)}
+.pkg.featured .per{color:rgba(255,255,255,.7)}
+.pkg.featured li{border-color:rgba(255,255,255,.18)}
+.pkg.featured li::before{background-color:rgba(255,255,255,.12)}
+.ribbon{position:absolute;top:18px;right:-40px;transform:rotate(40deg);background:var(--gold);color:var(--em-d);font-size:.72rem;font-weight:700;letter-spacing:.12em;padding:6px 48px;text-transform:uppercase}
+
+/* =====================================================================
+   BOOKING
+   ===================================================================== */
+.booking-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:start}
+.info-card{position:sticky;top:110px;background:linear-gradient(160deg,var(--em),var(--em-d));color:#fff;border-radius:var(--r);padding:40px 34px;overflow:hidden;box-shadow:var(--sh-lg)}
+.info-card::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;bottom:-80px;background:radial-gradient(circle,rgba(236,213,139,.35),transparent 70%);animation:float 9s ease-in-out infinite}
+.info-card h3{font-size:1.7rem;margin-bottom:18px}
+.steps{list-style:none;counter-reset:s}
+.steps li{position:relative;padding:14px 0 14px 58px;color:rgba(255,255,255,.9);font-size:.95rem}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(236,213,139,.4);color:var(--gold-l);font-weight:700}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:50px;bottom:-8px;width:1px;background:linear-gradient(var(--gold-l),transparent)}
+.form-card{background:#fff;border-radius:var(--r);padding:36px;box-shadow:var(--sh);border:1px solid rgba(201,162,39,.12)}
+.progress{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.progress span{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--em-l));transition:width .6s var(--ease)}
+.progress-txt{font-size:.8rem;color:var(--mute);margin-bottom:24px;text-align:right}
+.auth-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--gold-soft);border-radius:var(--r-sm);padding:14px 18px;margin-bottom:24px;font-size:.92rem}
+.auth-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%}
+.field{display:flex;flex-direction:column;margin-bottom:18px;position:relative}
+.field label{font-size:.82rem;font-weight:600;color:var(--em);margin-bottom:7px;letter-spacing:.02em}
+.field input,.field select,.field textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:.95rem;background:#fcfbf7;color:var(--ink);transition:border-color .3s,box-shadow .3s,background .3s,transform .3s var(--ease)}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:#d9cfb0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
+.field textarea{min-height:90px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.error{color:var(--bad);font-size:.82rem;min-height:0;margin-top:6px;animation:fadeIn .3s both}
+.error:empty{display:none}
+.hint{font-size:.84rem;margin-top:8px;min-height:18px;transition:color .3s}
+.estimate{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#f6efd9,#fbf7ea);color:var(--em);padding:16px 20px;border-radius:var(--r-sm);margin-bottom:22px;font-weight:600;border:1px solid rgba(201,162,39,.25)}
+.estimate b{font-family:"Playfair Display",serif;font-size:1.35rem;color:var(--gold);transition:transform .3s var(--spring)}
+.estimate b.bump{transform:scale(1.12)}
+.status{margin-top:18px;padding:18px;border-radius:var(--r-sm);font-size:.95rem;display:flex;gap:14px;align-items:flex-start;animation:pop .5s var(--ease) both}
+.status.ok{background:#e8f5ec;color:var(--ok)}
+.status.bad{background:#fbe9e7;color:var(--bad)}
+.check{flex-shrink:0;width:34px;height:34px}
+.check circle{stroke:var(--ok);stroke-width:2;fill:none;stroke-dasharray:110;stroke-dashoffset:110;animation:draw .7s var(--ease) forwards}
+.check path{stroke:var(--ok);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .6s var(--ease) forwards}
+.shake{animation:shake .5s var(--ease)}
+
+/* =====================================================================
+   CONTACT
+   ===================================================================== */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
+.c-card{background:#fff;border-radius:var(--r);padding:34px 26px;text-align:center;box-shadow:var(--sh-sm);transition:transform .5s var(--ease),box-shadow .5s;border:1px solid var(--line)}
+.c-card:hover{transform:translateY(-6px);box-shadow:var(--sh)}
+.c-card .ic{width:58px;height:58px;margin:0 auto 16px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--em),var(--em-l));color:var(--gold-l);font-size:1.4rem;box-shadow:0 12px 24px -10px rgba(11,77,59,.6)}
+.c-card h4{color:var(--em);margin-bottom:6px;font-size:1.1rem}
+.c-card p{color:var(--mute)}
+
+/* =====================================================================
+   FOOTER
+   ===================================================================== */
+footer{background:var(--em-d);color:#c9d8d1;padding:50px 22px 30px;text-align:center;font-size:.9rem}
+footer .brand{color:var(--gold-l);font-size:1.3rem;display:inline-block;margin-bottom:8px}
+footer a{color:var(--gold-l);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
+footer a:hover{border-color:var(--gold-l)}
+footer .copy{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.5);font-size:.82rem}
+
+/* =====================================================================
+   OWNER LOGIN (split screen)
+   ===================================================================== */
+.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;animation:fadeIn .6s var(--ease) both}
+.login-art{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px;background:linear-gradient(-45deg,var(--em-d),var(--em),#0f5e48,var(--em-d));background-size:300% 300%;animation:gradientMove 14s ease infinite}
+.login-art h2{font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.1;margin:18px 0 16px;animation:fadeUp 1s var(--ease) .2s both}
+.login-art p{color:rgba(255,255,255,.8);max-width:460px;animation:fadeUp 1s var(--ease) .35s both}
+.login-art .ring{position:absolute;border-radius:50%;border:1px solid rgba(236,213,139,.25);animation:float 12s ease-in-out infinite}
+.login-form-side{display:flex;align-items:center;justify-content:center;padding:40px 24px;background:var(--cream)}
+.login-card{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:44px 38px;box-shadow:var(--sh-lg);animation:pop .7s var(--ease) .15s both}
+.login-card h3{color:var(--em);font-size:1.7rem;margin-bottom:6px}
+.login-card .sub{color:var(--mute);margin-bottom:28px;font-size:.93rem}
+.back-link{display:block;text-align:center;margin-top:18px;color:var(--em);font-size:.9rem;text-decoration:none;font-weight:500}
+.back-link:hover{color:var(--gold)}
+
+/* =====================================================================
+   ADMIN SHELL
+   ===================================================================== */
+.admin{display:grid;grid-template-columns:260px 1fr;min-height:100vh;animation:fadeIn .5s var(--ease) both}
+.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--em-d),#0a3a2d);color:#c9d8d1;padding:26px 18px;display:flex;flex-direction:column}
+.sidebar .brand{color:#fff;font-size:1.2rem;padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.sidebar nav button{position:relative;display:flex;align-items:center;gap:12px;background:none;border:none;color:#c9d8d1;text-align:left;padding:12px 16px;border-radius:12px;cursor:pointer;font-size:.93rem;font-weight:500;transition:background .3s,color .3s,transform .3s var(--ease)}
+.sidebar nav button .ico{font-size:1.05rem;width:22px;text-align:center;transition:transform .4s var(--spring)}
+.sidebar nav button:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(4px)}
+.sidebar nav button:hover .ico{transform:scale(1.15)}
+.sidebar nav button.active{background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.05));color:var(--gold-l)}
+.sidebar nav button.active::before{content:"";position:absolute;left:-18px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.side-foot{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
+.side-foot a{color:var(--gold-l);font-size:.88rem;text-decoration:none;padding:4px 10px}
+.side-foot a:hover{color:#fff}
+.admin-main{padding:34px 36px;min-width:0}
+.admin-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:14px;flex-wrap:wrap;animation:fadeUp .6s var(--ease) both}
+.admin-top .crumb{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.admin-top h2{font-size:2rem;color:var(--em);margin-top:4px}
+.owner-chip{display:flex;align-items:center;gap:10px;background:#fff;padding:8px 16px 8px 8px;border-radius:999px;box-shadow:var(--sh-sm);font-size:.88rem;color:var(--mute)}
+.owner-chip .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--em-d);display:flex;align-items:center;justify-content:center;font-weight:700}
+.warn-bar{background:linear-gradient(90deg,#fdf3d8,#fbeeca);color:var(--warn);padding:14px 18px;border-radius:var(--r-sm);margin-bottom:22px;font-size:.92rem;border-left:4px solid var(--gold);animation:fadeUp .5s var(--ease) both}
+.view{animation:fadeUp .6s var(--ease) both}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:24px}
+.stat{position:relative;background:#fff;border-radius:var(--r);padding:22px 22px 20px;box-shadow:var(--sh-sm);border:1px solid var(--line);overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s;animation:fadeUp .7s var(--ease) both;animation-delay:var(--d,0s)}
+.stat:hover{transform:translateY(-5px);box-shadow:var(--sh)}
+.stat::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--gold-soft),transparent 70%)}
+.stat small{color:var(--mute);font-size:.8rem;font-weight:500;letter-spacing:.02em;position:relative}
+.stat strong{display:block;font-family:"Playfair Display",serif;font-size:1.65rem;color:var(--em);margin-top:6px;position:relative;font-variant-numeric:tabular-nums}
+.stat.accent{background:linear-gradient(135deg,var(--em),var(--em-l));border-color:transparent}
+.stat.accent small,.stat.accent strong{color:#fff}
+.stat.accent::before{background:radial-gradient(circle,rgba(236,213,139,.3),transparent 70%)}
+
+/* panels */
+.panel{background:#fff;border-radius:var(--r);padding:26px;box-shadow:var(--sh-sm);border:1px solid var(--line);margin-bottom:24px;animation:fadeUp .7s var(--ease) both;animation-delay:var(--d,0s)}
+.panel h3{color:var(--em);font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;border-radius:var(--r-sm)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
+th,td{text-align:left;padding:14px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;background:#faf7ef;white-space:nowrap;position:sticky;top:0}
+tbody tr{transition:background .25s}
+tbody tr:hover{background:#fbf9f2}
+tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.thumb{width:60px;height:44px;object-fit:cover;border-radius:10px;background:#eee}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.76rem;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.pending{background:#fdf3d8;color:var(--warn)}
+.badge.confirmed{background:#e3f3e8;color:var(--ok)}
+.badge.completed{background:#e4eefb;color:#2a5d9c}
+.badge.rejected,.badge.cancelled{background:#fbe9e7;color:var(--bad)}
+.badge.published{background:#e3f3e8;color:var(--ok)}
+.badge.hidden{background:#f1efe8;color:var(--mute)}
+
+/* charts */
+.bars{display:flex;align-items:flex-end;gap:16px;height:240px;padding-top:30px;border-bottom:1px solid var(--line)}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bar{--h:10%;width:100%;max-width:64px;height:var(--h);min-height:6px;background:linear-gradient(180deg,var(--gold-l),var(--gold) 40%,var(--em-l));border-radius:12px 12px 4px 4px;position:relative;animation:grow 1.1s var(--ease) both;animation-delay:var(--d,0s);transition:filter .3s}
+.bar:hover{filter:brightness(1.08) saturate(1.1)}
+.bar span{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;color:var(--em);font-weight:600;opacity:0;animation:fadeIn .5s both;animation-delay:calc(var(--d,0s) + .6s)}
+.bar-col small{margin-top:10px;color:var(--mute);font-size:.78rem;font-weight:500}
+
+/* calendar */
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-head strong{font-family:"Playfair Display",serif;font-size:1.2rem;color:var(--em)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal-wd{text-align:center;font-size:.75rem;color:var(--mute);font-weight:600;padding:6px;text-transform:uppercase;letter-spacing:.08em}
+.cal-cell{min-height:86px;background:#faf8f2;border-radius:12px;padding:8px;font-size:.85rem;display:flex;flex-direction:column;gap:4px;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s,background .3s;border:1px solid transparent}
+.cal-cell:not(.empty):hover{transform:translateY(-3px);box-shadow:var(--sh-sm);background:#fff;border-color:var(--line)}
+.cal-cell.empty{background:transparent}
+.cal-cell.has{background:linear-gradient(180deg,#f7f1de,#faf8f2)}
+.cal-cell.today{border-color:var(--gold)}
+.cal-cell>span{font-weight:600;color:var(--ink);font-size:.82rem}
+.dot{font-size:.68rem;padding:3px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.dot.pending{background:#fdf3d8;color:var(--warn)}
+.dot.confirmed{background:#d4ecd9;color:var(--ok)}
+.dot.completed{background:#e4eefb;color:#2a5d9c}
+.legend{display:flex;gap:18px;font-size:.82rem;color:var(--mute);margin-top:16px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.inline-form .field{margin-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-msg{color:var(--bad);font-size:.88rem;min-height:20px;margin-top:4px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;animation:fadeUp .5s var(--ease) both}
+.toolbar select{padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:.9rem;transition:border-color .3s,box-shadow .3s}
+.toolbar select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.ps{height:140px;border-radius:var(--r);background:linear-gradient(90deg,#f0ece0 25%,#faf8f1 50%,#f0ece0 75%);background-size:600px 100%;animation:shimmer 1.4s infinite linear}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(6,42,33,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .3s both}
+.modal{background:#fff;border-radius:22px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:30px;box-shadow:var(--sh-lg);animation:pop .45s var(--ease) both}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.modal-head h3{color:var(--em);font-size:1.4rem}
+.modal-head button{width:38px;height:38px;border-radius:50%;border:none;background:#f3f0e6;cursor:pointer;color:var(--mute);font-size:1rem;transition:transform .4s var(--spring),background .3s}
+.modal-head button:hover{transform:rotate(90deg);background:#ece6d3;color:var(--ink)}
+.modal-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:14px}
+
+/* toasts */
+#toasts{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:12px;max-width:380px}
+.toast{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:var(--sh-lg);border-left:4px solid var(--ok);font-size:.92rem;animation:slideIn .5s var(--ease) both}
+.toast.bad{border-left-color:var(--bad)}
+.toast.warn{border-left-color:var(--gold)}
+.toast.out{animation:toastOut .4s var(--ease) forwards}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width:980px){
+  .booking-wrap{grid-template-columns:1fr}
+  .info-card{position:static}
+  .login-wrap{grid-template-columns:1fr}
+  .login-art{display:none}
+  .admin{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;padding:16px}
+  .sidebar .brand{padding-bottom:12px;margin-bottom:12px}
+  .sidebar nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .sidebar nav button{white-space:nowrap;padding:10px 14px}
+  .sidebar nav button.active::before{display:none}
+  .side-foot{flex-direction:row;justify-content:space-between;padding-top:12px}
+  .admin-main{padding:24px 18px}
+}
+@media (max-width:860px){
+  .menu-btn{display:block}
+  .nav-links{position:fixed;top:0;right:0;bottom:0;width:min(78vw,300px);flex-direction:column;align-items:stretch;justify-content:center;gap:4px;background:#fff;padding:30px;transform:translateX(100%);transition:transform .6s var(--ease);box-shadow:var(--sh-lg)}
+  .nav-links.open{transform:none}
+  .nav-links a{color:var(--ink)!important;font-size:1.05rem;padding:14px}
+  .nav-links a::after{left:14px}
+}
+@media (max-width:620px){
+  section{padding:80px 16px}
+  .form-row,.grid2{grid-template-columns:1fr}
+  .form-card{padding:24px}
+  .pkg{padding:32px 24px}
+  .cal-cell{min-height:58px}
+  .cal-cell .dot{display:none}
+  .hero-cta .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 
-<!-- ================= PUBLIC WEBSITE ================= -->
+<!-- ======================= PUBLIC WEBSITE ======================= -->
 <div id="site">
-  <header>
+  <header class="topbar" id="topbar">
     <nav class="nav">
-      <div class="logo" id="brandName">TGC<span>.</span> Marquee</div>
-      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-      <ul id="navMenu">
+      <a class="brand" href="#top" id="brandName">TGC<i>.</i> Marquee</a>
+      <ul class="nav-links" id="navMenu">
         <li><a href="#halls">Halls</a></li>
         <li><a href="#packages">Packages</a></li>
         <li><a href="#booking">Booking</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
     </nav>
   </header>
 
-  <section class="hero">
-    <div class="container">
-      <h1 id="heroTitle">Apki Khushi, <span>Hamara Aangan</span></h1>
-      <p id="heroSub"></p>
-      <a href="#booking" class="btn btn-gold">Abhi Booking Karein</a>
-      <a href="#packages" class="btn btn-outline">Packages Dekhein</a>
+  <section class="hero" id="top">
+    <div class="hero-img" id="heroImg"></div>
+    <div class="petals" id="petals"></div>
+    <div class="hero-inner">
+      <span class="eyebrow">Premium Wedding Venues</span>
+      <h1 id="heroTitle">
+        <span class="line"><span>Apki Khushi,</span></span>
+        <span class="line"><span>Hamara Aangan</span></span>
+      </h1>
+      <p class="lead" id="heroSub"></p>
+      <div class="hero-cta">
+        <a href="#booking" class="btn btn-gold">Abhi Booking Karein →</a>
+        <a href="#packages" class="btn btn-glass">Packages Dekhein</a>
+      </div>
     </div>
+    <div class="scroll-cue"></div>
   </section>
 
   <section id="halls">
     <div class="container">
-      <div class="section-title"><h2>Hamare Halls</h2><div class="divider"></div></div>
+      <div class="sec-head reveal">
+        <span class="kicker">Our Venues</span>
+        <h2>Hamare Halls</h2>
+        <div class="divider"></div>
+        <p>Har hall ko aap ki pasand ke mutabiq sajaya ja sakta hai.</p>
+      </div>
       <div class="grid" id="hallGrid"></div>
     </div>
   </section>
 
-  <section id="packages" class="alt">
+  <section id="packages" class="sec-alt">
     <div class="container">
-      <div class="section-title"><h2>Packages</h2><div class="divider"></div></div>
-      <div class="grid" id="pkgGrid"></div>
+      <div class="sec-head reveal">
+        <span class="kicker">Packages</span>
+        <h2>Apna Package Chunein</h2>
+        <div class="divider"></div>
+        <p>Bajat aur zaroorat ke mutabiq mukammal packages.</p>
+      </div>
+      <div class="pkg-grid" id="pkgGrid"></div>
     </div>
   </section>
 
   <section id="booking">
     <div class="container">
-      <div class="section-title"><h2>Booking Request</h2><div class="divider"></div></div>
+      <div class="sec-head reveal">
+        <span class="kicker">Reserve Your Date</span>
+        <h2>Booking Request</h2>
+        <div class="divider"></div>
+      </div>
       <div class="booking-wrap">
-        <div class="info-box">
+        <aside class="info-card reveal">
           <h3>Booking ka Tareeqa</h3>
-          <ul>
-            <li>Pehle apne account se register ya login karein</li>
-            <li>Hall aur date chunein (availability foran dikhai degi)</li>
-            <li>Package select karein aur estimated price dekhein</li>
+          <ol class="steps">
+            <li>Apne account se register ya login karein</li>
+            <li>Hall aur date chunein, availability foran dekhein</li>
+            <li>Package select karein aur estimate dekhein</li>
             <li>Request submit karein</li>
             <li>Owner ki confirmation ka intezar karein</li>
-          </ul>
-        </div>
-        <div>
-          <div class="auth-box" id="custBox"></div>
-          <form class="booking" id="bookingForm" novalidate>
+          </ol>
+        </aside>
+        <div class="reveal" style="--d:.15s">
+          <div class="auth-strip" id="custBox"></div>
+          <form class="form-card" id="bookingForm" novalidate>
+            <div class="progress"><span id="progBar"></span></div>
+            <div class="progress-txt" id="progTxt">0/6 fields</div>
+
             <div class="form-row">
-              <div class="field"><label for="name">Naam *</label><input id="name" /><div class="error" data-error="name"></div></div>
-              <div class="field"><label for="mobile">Mobile *</label><input id="mobile" placeholder="0300-1234567" /><div class="error" data-error="mobile"></div></div>
+              <div class="field"><label for="name">Naam *</label><input id="name" autocomplete="name" /><div class="error" data-error="name"></div></div>
+              <div class="field"><label for="mobile">Mobile *</label><input id="mobile" placeholder="0300-1234567" autocomplete="tel" /><div class="error" data-error="mobile"></div></div>
             </div>
-            <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" /><div class="error" data-error="email"></div></div>
+            <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" autocomplete="email" /><div class="error" data-error="email"></div></div>
             <div class="form-row">
               <div class="field"><label for="hall">Hall *</label><select id="hall"></select><div class="error" data-error="hall"></div></div>
               <div class="field"><label for="eventType">Event Type *</label>
@@ -262,96 +504,114 @@
                 <div class="error" data-error="eventType"></div></div>
             </div>
             <div class="form-row">
-              <div class="field"><label for="date">Event Date *</label><input id="date" type="date" /><div class="error" data-error="date"></div><div class="note" id="availNote"></div></div>
+              <div class="field"><label for="date">Event Date *</label><input id="date" type="date" /><div class="error" data-error="date"></div><div class="hint" id="availNote"></div></div>
               <div class="field"><label for="guests">Mehman ki Tadaad *</label><input id="guests" type="number" min="1" /><div class="error" data-error="guests"></div></div>
             </div>
             <div class="field"><label for="package">Package</label><select id="package"></select></div>
-            <div class="estimate" id="estimate">Estimated price: PKR 0</div>
+            <div class="estimate"><span>Estimated price</span><b id="estimate">PKR 0</b></div>
             <div class="field"><label for="requirements">Khaas Zaroorat</label><textarea id="requirements"></textarea></div>
-            <button type="submit" class="btn btn-emerald" id="bookBtn">Booking Request Bhejein</button>
-            <div class="status" id="formStatus"></div>
+            <button type="submit" class="btn btn-em btn-block" id="bookBtn">Booking Request Bhejein</button>
+            <div id="formStatus"></div>
           </form>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="contact" class="alt">
+  <section id="contact" class="sec-alt">
     <div class="container">
-      <div class="section-title"><h2>Rabta Karein</h2><div class="divider"></div></div>
+      <div class="sec-head reveal">
+        <span class="kicker">Get in Touch</span>
+        <h2>Rabta Karein</h2>
+        <div class="divider"></div>
+      </div>
       <div class="contact-grid">
-        <div class="contact-card"><h4>Phone</h4><p id="cPhone"></p></div>
-        <div class="contact-card"><h4>WhatsApp</h4><p id="cWa"></p></div>
-        <div class="contact-card"><h4>Address</h4><p id="cAddr"></p></div>
+        <div class="c-card reveal"><div class="ic">☎</div><h4>Phone</h4><p id="cPhone"></p></div>
+        <div class="c-card reveal" style="--d:.1s"><div class="ic">✉</div><h4>WhatsApp</h4><p id="cWa"></p></div>
+        <div class="c-card reveal" style="--d:.2s"><div class="ic">⌖</div><h4>Address</h4><p id="cAddr"></p></div>
       </div>
     </div>
   </section>
 
   <footer>
-    <p><strong id="footName"></strong></p>
-    <p>&copy; 2026 Tamam huqooq mehfooz hain.</p>
-    <p style="margin-top:10px"><a href="#admin">Owner Login</a></p>
+    <span class="brand" id="footName"></span>
+    <p>Shaadi, Walima, Mehndi aur har khaas taqreeb ke liye</p>
+    <p style="margin-top:12px"><a href="#admin">Owner Login</a></p>
+    <div class="copy">&copy; 2026 Tamam huqooq mehfooz hain.</div>
   </footer>
 </div>
 
-<!-- ================= OWNER LOGIN ================= -->
+<!-- ======================= OWNER LOGIN ======================= -->
 <div id="adminLogin" class="login-wrap hidden">
-  <form class="login-card" id="loginForm">
-    <div class="logo">TGC<span>.</span> Admin</div>
-    <p class="muted">Owner Login</p>
-    <div class="field"><label>Email</label><input name="email" type="email" required /></div>
-    <div class="field"><label>Password</label><input name="password" type="password" required /></div>
-    <div class="error" id="loginErr"></div>
-    <button type="submit" class="btn btn-emerald" id="loginBtn">Login</button>
-    <a href="#" class="back-link">← Website par wapas</a>
-  </form>
+  <div class="login-art">
+    <span class="ring" style="width:420px;height:420px;right:-120px;top:-100px"></span>
+    <span class="ring" style="width:260px;height:260px;left:-80px;bottom:-60px;animation-delay:-4s"></span>
+    <span class="eyebrow" style="align-self:flex-start">Owner Portal</span>
+    <h2>Apne marquee ko<br/>ek jagah sambhalein.</h2>
+    <p>Bookings, halls, packages, payments aur reports, sab ek dashboard par.</p>
+  </div>
+  <div class="login-form-side">
+    <form class="login-card" id="loginForm">
+      <h3>Welcome back</h3>
+      <p class="sub">Owner account se login karein</p>
+      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username" /></div>
+      <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password" /></div>
+      <div class="error" id="loginErr"></div>
+      <button type="submit" class="btn btn-em btn-block" id="loginBtn" style="margin-top:6px">Login</button>
+      <a href="#" class="back-link">← Website par wapas</a>
+    </form>
+  </div>
 </div>
 
-<!-- ================= OWNER ADMIN ================= -->
+<!-- ======================= OWNER ADMIN ======================= -->
 <div id="adminWrap" class="admin hidden">
   <aside class="sidebar">
-    <div class="logo" id="sideName">TGC<span>.</span> Admin</div>
+    <span class="brand" id="sideName">TGC<i>.</i> Admin</span>
     <nav id="adminNav">
-      <button data-section="dashboard">Dashboard</button>
-      <button data-section="bookings">Bookings</button>
-      <button data-section="halls">Halls</button>
-      <button data-section="packages">Packages</button>
-      <button data-section="customers">Customers</button>
-      <button data-section="payments">Payments</button>
-      <button data-section="expenses">Expenses</button>
-      <button data-section="reports">Reports</button>
-      <button data-section="settings">Website Settings</button>
+      <button data-section="dashboard"><span class="ico">◧</span>Dashboard</button>
+      <button data-section="bookings"><span class="ico">▦</span>Bookings</button>
+      <button data-section="halls"><span class="ico">⌂</span>Halls</button>
+      <button data-section="packages"><span class="ico">✦</span>Packages</button>
+      <button data-section="customers"><span class="ico">◉</span>Customers</button>
+      <button data-section="payments"><span class="ico">₨</span>Payments</button>
+      <button data-section="expenses"><span class="ico">↘</span>Expenses</button>
+      <button data-section="reports"><span class="ico">↗</span>Reports</button>
+      <button data-section="settings"><span class="ico">⚙</span>Website</button>
     </nav>
     <div class="side-foot">
-      <a href="#">← Website</a>
-      <button class="btn btn-sm btn-ghost" id="logoutBtn">Logout</button>
+      <a href="#">← Public Website</a>
+      <button class="btn btn-soft btn-sm" id="logoutBtn">Logout</button>
     </div>
   </aside>
   <main class="admin-main">
-    <div class="admin-top"><h2 id="adminTitle">Dashboard</h2><span class="muted" id="ownerEmail"></span></div>
+    <div class="admin-top">
+      <div><div class="crumb">Owner Dashboard</div><h2 id="adminTitle">Dashboard</h2></div>
+      <div class="owner-chip"><span class="av" id="avatar">O</span><span id="ownerEmail"></span></div>
+    </div>
     <div id="subWarn"></div>
-    <div id="adminContent"><p class="muted">Loading...</p></div>
+    <div id="adminContent"></div>
   </main>
 </div>
 
-<!-- ================= MODAL ================= -->
+<!-- ======================= MODAL & TOASTS ======================= -->
 <div class="modal-bg hidden" id="modal">
   <div class="modal">
     <div class="modal-head"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">✕</button></div>
     <div id="modalBody"></div>
   </div>
 </div>
+<div id="toasts"></div>
 
 <script>
 /* =====================================================================
    CONFIG
    SUPABASE_URL: Dashboard > Project Settings > API > Project URL
-   SUPABASE_ANON_KEY: publishable key (frontend par safe, RLS data protect karti hai)
-   Secret key kabhi yahan NA dalein.
+   SUPABASE_ANON_KEY: publishable key. Secret key kabhi yahan na dalein.
    ===================================================================== */
 const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_1yqx2O_mpDy9ajKT94N8Xw_GI1PoE7_";
-const TZ = "+05:00"; // Pakistan (Asia/Karachi), no DST
+const TZ = "+05:00";
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -389,18 +649,101 @@ function imageUrl(path) {
   return sb.storage.from("tenant-media").getPublicUrl(path).data.publicUrl;
 }
 
-// Short, readable messages for Supabase / database errors.
 function friendly(err) {
   const m = err?.message || "";
   if (err?.code === "23P01") return "Is hall par is date ki booking pehle se mojood hai.";
   if (err?.code === "23503") return "Ye record delete nahi ho sakta, pehle is se judi bookings hatayein.";
   if (err?.code === "42501") return "Aap ko ye kaam karne ki ijazat nahi (approval ya subscription check karein).";
-  if (m) return m;
-  return "Kuch masla aaya. Dobara koshish karein.";
+  return m || "Kuch masla aaya. Dobara koshish karein.";
 }
 
+/* ===================== TOASTS ===================== */
+function toast(msg, type = "ok") {
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  const icon = type === "bad" ? "✕" : type === "warn" ? "!" : "✓";
+  el.innerHTML = `<span style="font-weight:700;color:${type === "bad" ? "var(--bad)" : type === "warn" ? "var(--gold)" : "var(--ok)"}">${icon}</span><span>${esc(msg)}</span>`;
+  q("#toasts").appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, 3800);
+}
+
+/* ===================== ANIMATION HELPERS ===================== */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  });
+}, { threshold: 0.12 });
+
+function observeReveal(root = document) {
+  if (REDUCED) return qa(".reveal", root).forEach(el => el.classList.add("in"));
+  qa(".reveal:not(.in)", root).forEach(el => io.observe(el));
+}
+
+function animateCounters(root = document) {
+  if (REDUCED) return;
+  qa("[data-count]", root).forEach(el => {
+    const end = Number(el.dataset.count), isMoney = el.dataset.money === "1";
+    const t0 = performance.now(), dur = 1000;
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      const v = Math.round(end * e);
+      el.textContent = isMoney ? money(v) : v.toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function bindTilt(root = document) {
+  if (REDUCED) return;
+  qa(".hall, .pkg", root).forEach(card => {
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-8px)`;
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  });
+}
+
+function shakeEl(el) {
+  el.classList.remove("shake");
+  void el.offsetWidth;
+  el.classList.add("shake");
+}
+
+// Petals in hero
+(function buildPetals() {
+  if (REDUCED) return;
+  const box = q("#petals");
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("span");
+    p.className = "petal";
+    const size = 8 + Math.random() * 10;
+    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * 1.4}px;animation-duration:${14 + Math.random() * 14}s;animation-delay:${-Math.random() * 20}s`;
+    box.appendChild(p);
+  }
+})();
+
+// Hero parallax + topbar state
+(function initScrollFx() {
+  const top = q("#topbar");
+  const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (!REDUCED) {
+    window.addEventListener("pointermove", e => {
+      const x = (e.clientX / window.innerWidth - 0.5) * -18;
+      const y = (e.clientY / window.innerHeight - 0.5) * -18;
+      document.documentElement.style.setProperty("--px", x + "px");
+      document.documentElement.style.setProperty("--py", y + "px");
+    }, { passive: true });
+  }
+  q("#menuBtn").addEventListener("click", () => q("#navMenu").classList.toggle("open"));
+  q("#navMenu").addEventListener("click", e => { if (e.target.tagName === "A") q("#navMenu").classList.remove("open"); });
+})();
+
 /* ===================== TENANT RESOLUTION ===================== */
-// royal.yourdomain.com  ya  localhost par  ?t=royal
 function tenantSlug() {
   const t = new URLSearchParams(location.search).get("t");
   if (t) return t.toLowerCase();
@@ -428,81 +771,95 @@ async function loadPublic() {
 }
 
 function renderPublic() {
-  const t = PUB.tenant;
-  const ws = PUB.settings || {};
+  const t = PUB.tenant, ws = PUB.settings || {};
   if (!t) {
-    q("#brandName").innerHTML = `TGC<span>.</span> Marquee`;
-    q("#heroTitle").textContent = "Website nahi mili";
-    q("#heroSub").textContent = "Is address par koi business active nahi hai.";
-    q("#hallGrid").innerHTML = `<p class="muted">Business ka link check karein.</p>`;
-    q("#pkgGrid").innerHTML = "";
+    q("#brandName").innerHTML = `TGC<i>.</i> Marquee`;
     q("#footName").textContent = "TGC Wedding Hall & Marquee";
+    q("#heroTitle").innerHTML = `<span class="line"><span>Website nahi mili</span></span>`;
+    q("#heroSub").textContent = "Is address par koi business active nahi hai. Sahi link use karein.";
+    q("#hallGrid").innerHTML = `<div class="empty-state"><p>Business ka link check karein. Local testing ke liye <b>?t=royal</b> lagayein.</p></div>`;
+    q("#pkgGrid").innerHTML = "";
     return;
   }
-  q("#brandName").textContent = t.business_name;
+  q("#brandName").innerHTML = `${esc(t.business_name)}`;
   q("#footName").textContent = t.business_name;
-  q("#heroTitle").innerHTML = esc(ws.hero_title || "Apki Khushi, Hamara Aangan")
-    .replace(/^(.*?),\s*(.*)$/, (_, a, b) => `${a}, <span>${b}</span>`);
+  const title = (ws.hero_title || "Apki Khushi, Hamara Aangan").split(",");
+  q("#heroTitle").innerHTML = `<span class="line"><span>${esc(title[0].trim())}${title[1] ? "," : ""}</span></span>` +
+    (title[1] ? `<span class="line"><span>${esc(title.slice(1).join(",").trim())}</span></span>` : "");
   q("#heroSub").textContent = ws.hero_subtitle || t.tagline || "";
   q("#cPhone").textContent = t.phone || "—";
   q("#cWa").textContent = t.whatsapp || "—";
   q("#cAddr").textContent = t.address || "—";
 
-  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map(h => `
-    <div class="card">
-      ${h.image_paths?.[0] ? `<img src="${esc(imageUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div style="height:210px;background:#eee"></div>`}
-      <div class="card-body">
-        <h3>${esc(h.name)}</h3>
-        <p>Capacity: ${h.guest_capacity} mehman${h.size_sqft ? " · " + h.size_sqft + " sq ft" : ""}</p>
-        <div class="tags">${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
-        <p class="price">From ${money(h.base_price)}</p>
+  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map((h, i) => `
+    <article class="hall reveal" style="--d:${(i % 3) * 0.1}s">
+      <div class="media">
+        ${h.image_paths?.[0] ? `<img src="${esc(imageUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div class="ph">🏛️</div>`}
+        <span class="price-badge">From ${money(h.base_price)}</span>
       </div>
-    </div>`).join("") : `<p class="muted">Abhi koi hall publish nahi hua.</p>`;
+      <div class="body">
+        <h3>${esc(h.name)}</h3>
+        <div class="meta"><span>👥 ${h.guest_capacity} mehman</span>${h.size_sqft ? `<span>📐 ${h.size_sqft} sq ft</span>` : ""}</div>
+        <div class="tags">${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
+      </div>
+    </article>`).join("") : `<div class="empty-state">Abhi koi hall publish nahi hua.</div>`;
 
   q("#pkgGrid").innerHTML = PUB.packages.length ? PUB.packages.map((p, i) => {
     const feat = i === 1 && PUB.packages.length > 1;
+    const items = [p.menu_details, p.decoration, p.stage_setup, p.seating_arrangement].filter(Boolean);
     return `
-    <div class="package ${feat ? "featured" : ""}">
+    <div class="pkg reveal ${feat ? "featured" : ""}" style="--d:${i * 0.12}s">
+      ${feat ? `<span class="ribbon">Popular</span>` : ""}
       <h3>${esc(p.name)}</h3>
       <div class="amount">${money(p.price)}</div>
-      <ul>
-        ${p.menu_details ? `<li>${esc(p.menu_details)}</li>` : ""}
-        ${p.decoration ? `<li>${esc(p.decoration)}</li>` : ""}
-        ${p.stage_setup ? `<li>${esc(p.stage_setup)}</li>` : ""}
-        ${p.seating_arrangement ? `<li>${esc(p.seating_arrangement)}</li>` : ""}
-      </ul>
-      <button class="btn ${feat ? "btn-gold" : "btn-emerald"}" data-pkg-id="${p.id}">Select Karein</button>
+      <div class="per">Estimated package price</div>
+      <ul>${items.map((x, j) => `<li style="--d:${0.1 + j * 0.08}s">${esc(x)}</li>`).join("")}</ul>
+      <button class="btn ${feat ? "btn-gold" : "btn-em"} btn-block" data-pkg-id="${p.id}">Select Karein</button>
     </div>`;
-  }).join("") : `<p class="muted">Abhi koi package publish nahi hua.</p>`;
+  }).join("") : `<div class="empty-state">Abhi koi package publish nahi hua.</div>`;
 
   const hallSel = q("#hall"), pkgSel = q("#package");
   const hv = hallSel.value, pv = pkgSel.value;
-  hallSel.innerHTML = `<option value="">Hall select karein</option>` +
-    PUB.halls.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("");
-  pkgSel.innerHTML = `<option value="">Baad mein decide karenge</option>` +
-    PUB.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
+  hallSel.innerHTML = `<option value="">Hall select karein</option>` + PUB.halls.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("");
+  pkgSel.innerHTML = `<option value="">Baad mein decide karenge</option>` + PUB.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
   hallSel.value = hv; pkgSel.value = pv;
   q("#date").min = todayStr();
   updateEstimate();
+  observeReveal(q("#site"));
+  bindTilt(q("#site"));
 }
 
 function updateEstimate() {
   const h = PUB.halls.find(x => x.id === q("#hall").value);
   const p = PUB.packages.find(x => x.id === q("#package").value);
-  q("#estimate").textContent = `Estimated price: ${money((h?.base_price || 0) + (p?.price || 0))}`;
+  const el = q("#estimate");
+  const val = money((h?.base_price || 0) + (p?.price || 0));
+  if (el.textContent !== val) {
+    el.textContent = val;
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 300);
+  }
+}
+
+function updateProgress() {
+  const ids = ["name", "mobile", "hall", "eventType", "date", "guests"];
+  const n = ids.filter(id => q("#" + id).value.trim()).length;
+  q("#progBar").style.width = (n / ids.length * 100) + "%";
+  q("#progTxt").textContent = `${n}/${ids.length} fields`;
 }
 
 async function checkAvailability() {
   const hall = q("#hall").value, date = q("#date").value, note = q("#availNote");
   if (!hall || !date || !PUB.tenant) { note.textContent = ""; return; }
+  note.style.color = "var(--mute)";
+  note.textContent = "Availability check ho rahi hai...";
   const { data, error } = await sb.rpc("get_hall_availability", {
-    p_tenant_id: PUB.tenant.id, p_hall_id: hall,
-    p_from: dayStart(date), p_to: dayStart(nextDay(date))
+    p_tenant_id: PUB.tenant.id, p_hall_id: hall, p_from: dayStart(date), p_to: dayStart(nextDay(date))
   });
-  if (error) { note.textContent = friendly(error); return; }
+  if (error) { note.textContent = friendly(error); note.style.color = "var(--bad)"; return; }
   const free = !(data && data.length);
   note.textContent = free ? "✅ Is din yeh hall available hai." : "❌ Is din yeh hall booked ya request mein hai.";
-  note.style.color = free ? "var(--ok)" : "var(--danger)";
+  note.style.color = free ? "var(--ok)" : "var(--bad)";
 }
 
 /* ----- Customer account ----- */
@@ -510,16 +867,16 @@ async function renderCustomerBox() {
   const { data: { session } } = await sb.auth.getSession();
   const box = q("#custBox");
   if (session) {
-    box.innerHTML = `Login: <strong>${esc(session.user.email)}</strong>
-      <button class="btn btn-sm btn-ghost" id="custOut" style="margin-left:8px">Logout</button>`;
-    q("#custOut").onclick = async () => { await sb.auth.signOut(); renderCustomerBox(); };
+    box.innerHTML = `<span>Login: <strong>${esc(session.user.email)}</strong></span>
+      <button class="btn btn-soft btn-sm" id="custOut">Logout</button>`;
+    q("#custOut").onclick = async () => { await sb.auth.signOut(); renderCustomerBox(); toast("Logout ho gaye."); };
   } else {
-    box.innerHTML = `<form id="custForm" class="auth-inline">
-        <input name="name" placeholder="Naam (register ke liye)" />
+    box.innerHTML = `<form id="custForm" class="auth-form">
+        <input name="name" placeholder="Naam" />
         <input name="email" type="email" placeholder="Email" required />
         <input name="password" type="password" placeholder="Password (min 6)" required />
-        <button class="btn btn-sm btn-emerald" name="act" value="login" type="submit">Login</button>
-        <button class="btn btn-sm btn-gold" name="act" value="register" type="submit">Register</button>
+        <button class="btn btn-em btn-sm" name="act" value="login" type="submit">Login</button>
+        <button class="btn btn-gold btn-sm" name="act" value="register" type="submit">Register</button>
         <div class="form-msg" id="custMsg" style="grid-column:1/-1"></div>
       </form>`;
   }
@@ -528,18 +885,23 @@ async function renderCustomerBox() {
 q("#custBox").addEventListener("submit", async e => {
   if (e.target.id !== "custForm") return;
   e.preventDefault();
-  const fd = new FormData(e.target), msg = q("#custMsg");
+  const fd = new FormData(e.target), msg = q("#custMsg"), btn = e.submitter;
   msg.textContent = "";
   const email = fd.get("email").trim(), password = fd.get("password");
   if (password.length < 6) { msg.textContent = "Password kam az kam 6 huroof ka ho."; return; }
-  if (e.submitter.value === "login") {
+  btn.classList.add("loading");
+  let failed = null;
+  if (btn.value === "login") {
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) { msg.textContent = "Login nahi ho saka: " + error.message; return; }
+    if (error) failed = "Login nahi ho saka: " + error.message;
   } else {
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fd.get("name") || "" } } });
-    if (error) { msg.textContent = error.message; return; }
-    if (!data.session) { msg.textContent = "Email confirm karein, phir login karein."; return; }
+    if (error) failed = error.message;
+    else if (!data.session) failed = "Email confirm karein, phir login karein.";
   }
+  btn.classList.remove("loading");
+  if (failed) { msg.textContent = failed; shakeEl(e.target); return; }
+  toast(btn.value === "login" ? "Welcome back!" : "Account ban gaya.");
   renderCustomerBox();
 });
 
@@ -556,27 +918,29 @@ function validatePublic() {
   if (!v("date")) err("date", "Date select karein.");
   else if (v("date") < todayStr()) err("date", "Past date select nahi ho sakti.");
   if (!(Number(v("guests")) >= 1)) err("guests", "Mehman ki tadaad likhein.");
+  if (bad) shakeEl(q("#bookingForm"));
   return !bad;
 }
+
+q("#bookingForm").addEventListener("input", updateProgress);
+q("#bookingForm").addEventListener("change", updateProgress);
 
 q("#bookingForm").addEventListener("submit", async e => {
   e.preventDefault();
   const st = q("#formStatus"), btn = q("#bookBtn");
-  st.className = "status";
+  st.innerHTML = "";
   if (!validatePublic()) {
-    st.textContent = "Baraye meharbani form ki ghaltiyan theek karein.";
-    st.classList.add("bad");
+    st.innerHTML = `<div class="status bad">Baraye meharbani form ki ghaltiyan theek karein.</div>`;
     return;
   }
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
-    st.textContent = "Booking ke liye pehle upar apne account se Register ya Login karein.";
-    st.classList.add("bad");
+    st.innerHTML = `<div class="status bad">Booking ke liye pehle upar apne account se Register ya Login karein.</div>`;
+    shakeEl(q("#custBox"));
     return;
   }
   const v = id => q("#" + id).value.trim();
-  btn.disabled = true; btn.textContent = "Bheja ja raha hai...";
-  // Pricing, capacity, and double-booking checks all run in the database function.
+  btn.classList.add("loading");
   const { data, error } = await sb.rpc("create_booking_request", {
     p_tenant_id: PUB.tenant.id,
     p_hall_id: v("hall"),
@@ -590,32 +954,38 @@ q("#bookingForm").addEventListener("submit", async e => {
     p_email: v("email") || null,
     p_requirements: v("requirements") || null
   });
-  btn.disabled = false; btn.textContent = "Booking Request Bhejein";
+  btn.classList.remove("loading");
   if (error) {
-    st.textContent = friendly(error);
-    st.classList.add("bad");
+    st.innerHTML = `<div class="status bad">${esc(friendly(error))}</div>`;
+    shakeEl(q("#bookingForm"));
     checkAvailability();
     return;
   }
-  st.innerHTML = `✅ Aap ki booking request mil gayi hai.<br>Reference: <strong>${esc(data.booking_no)}</strong><br>Owner jald aap se rabta karega.`;
-  st.classList.add("ok");
+  st.innerHTML = `<div class="status ok">
+    <svg class="check" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16"/><path d="M9 17.5l5 5 11-11"/></svg>
+    <div>Aap ki booking request mil gayi hai.<br>Reference: <strong>${esc(data.booking_no)}</strong><br>Owner jald aap se rabta karega.</div>
+  </div>`;
+  toast("Booking request bhej di gayi.");
   q("#bookingForm").reset();
   q("#availNote").textContent = "";
+  updateProgress();
   updateEstimate();
 });
 
 q("#hall").addEventListener("change", () => { updateEstimate(); checkAvailability(); });
 q("#date").addEventListener("change", checkAvailability);
 q("#package").addEventListener("change", updateEstimate);
-q("#navMenu").addEventListener("click", e => { if (e.target.tagName === "A") q("#navMenu").classList.remove("open"); });
-q("#menuBtn").addEventListener("click", () => q("#navMenu").classList.toggle("open"));
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-pkg-id]");
-  if (b) { q("#package").value = b.dataset.pkgId; updateEstimate(); location.hash = "#booking"; }
+  if (b) {
+    q("#package").value = b.dataset.pkgId;
+    updateEstimate();
+    location.hash = "#booking";
+    toast("Package select ho gaya.");
+  }
 });
 
 /* ===================== OWNER AUTH ===================== */
-// Returns true (owner), "not_owner", or false (no session).
 async function loadOwner() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return false;
@@ -635,24 +1005,32 @@ async function loadOwner() {
 
 q("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const fd = new FormData(e.target), err = q("#loginErr");
+  const fd = new FormData(e.target), err = q("#loginErr"), btn = q("#loginBtn");
   err.textContent = "";
-  q("#loginBtn").disabled = true;
+  btn.classList.add("loading");
   const { error } = await sb.auth.signInWithPassword({ email: fd.get("email").trim(), password: fd.get("password") });
-  q("#loginBtn").disabled = false;
-  if (error) { err.textContent = "Email ya password ghalat hai."; return; }
+  if (error) {
+    btn.classList.remove("loading");
+    err.textContent = "Email ya password ghalat hai.";
+    shakeEl(e.target);
+    return;
+  }
   const r = await loadOwner();
+  btn.classList.remove("loading");
   if (r !== true) {
     await sb.auth.signOut();
     err.textContent = "Is account ko owner ki ijazat nahi hai.";
+    shakeEl(e.target);
     return;
   }
+  toast("Welcome back!");
   location.hash = "#admin";
   route();
 });
 
 q("#logoutBtn").addEventListener("click", async () => {
   await sb.auth.signOut();
+  toast("Logout ho gaye.");
   location.hash = "";
   route();
 });
@@ -668,11 +1046,8 @@ async function loadAdminData() {
     sb.from("website_settings").select("*").eq("tenant_id", tid).maybeSingle()
   ]);
   for (const r of [h, p, b, e, ws]) if (r.error) throw r.error;
-  ADM.halls = h.data;
-  ADM.packages = p.data;
-  ADM.bookings = b.data;
-  ADM.expenses = e.data;
-  ADM.websiteSettings = ws.data;
+  ADM.halls = h.data; ADM.packages = p.data; ADM.bookings = b.data;
+  ADM.expenses = e.data; ADM.websiteSettings = ws.data;
 }
 
 async function refresh() {
@@ -686,12 +1061,14 @@ async function route() {
   if (!admin) {
     q("#adminWrap").classList.add("hidden");
     q("#adminLogin").classList.add("hidden");
+    const site = q("#site");
+    site.classList.remove("page-enter"); void site.offsetWidth; site.classList.add("page-enter");
     await loadPublic();
     renderPublic();
     renderCustomerBox();
     if (location.hash.length > 1) {
       const el = document.getElementById(location.hash.slice(1));
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 0);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 50);
     }
     return;
   }
@@ -701,12 +1078,13 @@ async function route() {
     q("#adminWrap").classList.remove("hidden");
     q("#sideName").textContent = ADM.tenant.business_name;
     q("#ownerEmail").textContent = ADM.email;
+    q("#avatar").textContent = (ADM.email || "O")[0].toUpperCase();
     q("#subWarn").innerHTML = (ADM.tenant.status !== "approved" || !ADM.subActive)
       ? `<div class="warn-bar">⚠️ ${ADM.tenant.status !== "approved"
           ? "Aap ka account abhi TGC ki approval ka muntazir hai."
           : "Subscription active nahi hai. Website aur booking band ho sakti hain."}</div>`
       : "";
-    try { await loadAdminData(); } catch (ex) { alert(friendly(ex)); }
+    try { await loadAdminData(); } catch (ex) { toast(friendly(ex), "bad"); }
     renderAdmin();
   } else {
     if (r === "not_owner") await sb.auth.signOut();
@@ -738,10 +1116,18 @@ function renderAdmin() {
     dashboard: viewDashboard, bookings: viewBookings, halls: viewHalls, packages: viewPackages,
     customers: viewCustomers, payments: viewPayments, expenses: viewExpenses, reports: viewReports, settings: viewSettings
   };
-  q("#adminContent").innerHTML = views[section]();
+  const c = q("#adminContent");
+  c.innerHTML = `<div class="view">${views[section]()}</div>`;
+  observeReveal(c);
+  animateCounters(c);
+  bindTilt(c);
 }
 
-const stat = (label, value) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`;
+const stat = (label, value, isMoney = false, accent = false, i = 0) =>
+  `<div class="stat ${accent ? "accent" : ""}" style="--d:${i * 0.07}s">
+     <small>${label}</small>
+     <strong data-count="${Math.round(Number(value) || 0)}" data-money="${isMoney ? 1 : 0}">${isMoney ? money(value) : value}</strong>
+   </div>`;
 
 function lastMonths(n) {
   const out = [], d = startOfMonth(new Date());
@@ -752,7 +1138,6 @@ function lastMonths(n) {
   return out;
 }
 
-// Cash received in a month (refunds subtracted), by payment date.
 function incomeIn(monthKey) {
   return ADM.bookings.reduce((s, b) => s + (b.payments || [])
     .filter(p => p.received_on.startsWith(monthKey))
@@ -773,39 +1158,41 @@ function viewDashboard() {
 
   return `
     <div class="stats">
-      ${stat("Total Bookings", ADM.bookings.length)}
-      ${stat("Upcoming Events", upcoming.length)}
-      ${stat("Pending", cnt("pending"))}
-      ${stat("Confirmed", cnt("confirmed"))}
-      ${stat("Cancelled / Rejected", cnt("cancelled") + cnt("rejected"))}
-      ${stat("Total Income", money(income))}
-      ${stat("Received", money(received))}
-      ${stat("Remaining", money(income - received))}
+      ${stat("Total Bookings", ADM.bookings.length, false, false, 0)}
+      ${stat("Upcoming Events", upcoming.length, false, false, 1)}
+      ${stat("Pending", cnt("pending"), false, false, 2)}
+      ${stat("Confirmed", cnt("confirmed"), false, false, 3)}
+      ${stat("Cancelled / Rejected", cnt("cancelled") + cnt("rejected"), false, false, 4)}
+      ${stat("Total Income", income, true, true, 5)}
+      ${stat("Received", received, true, false, 6)}
+      ${stat("Remaining", income - received, true, false, 7)}
     </div>
-    <div class="panel">
-      <h3>Monthly Revenue (last 6 months)</h3>
-      <div class="bars">${monthly.map(m => `
+    <div class="panel" style="--d:.1s">
+      <h3>Monthly Revenue <span class="muted" style="font-size:.82rem;font-weight:500">Last 6 months</span></h3>
+      <div class="bars">${monthly.map((m, i) => `
         <div class="bar-col">
-          <div class="bar" style="height:${Math.round(m.value / max * 100)}%"><span>${m.value ? money(m.value) : ""}</span></div>
+          <div class="bar" style="--h:${Math.max(3, Math.round(m.value / max * 100))}%;--d:${i * 0.08}s">
+            <span>${m.value ? money(m.value) : ""}</span>
+          </div>
           <small>${m.label}</small>
         </div>`).join("")}
       </div>
     </div>
-    <div class="panel"><h3>Upcoming Events</h3>${bookingTable(upcoming, false)}</div>`;
+    <div class="panel" style="--d:.2s"><h3>Upcoming Events</h3>${bookingTable(upcoming, false)}</div>`;
 }
 
 /* ---------- Bookings ---------- */
 function bookingActions(b) {
   const o = [];
   if (b.status === "pending") {
-    o.push(`<button class="btn btn-sm btn-emerald" data-act="bk-status" data-to="confirmed" data-id="${b.id}">Confirm</button>`);
-    o.push(`<button class="btn btn-sm btn-danger" data-act="bk-status" data-to="rejected" data-id="${b.id}">Reject</button>`);
+    o.push(`<button class="btn btn-em btn-sm" data-act="bk-status" data-to="confirmed" data-id="${b.id}">Confirm</button>`);
+    o.push(`<button class="btn btn-danger btn-sm" data-act="bk-status" data-to="rejected" data-id="${b.id}">Reject</button>`);
   }
-  if (b.status === "confirmed") o.push(`<button class="btn btn-sm btn-ghost" data-act="bk-status" data-to="completed" data-id="${b.id}">Complete</button>`);
+  if (b.status === "confirmed") o.push(`<button class="btn btn-soft btn-sm" data-act="bk-status" data-to="completed" data-id="${b.id}">Complete</button>`);
   if (["confirmed", "completed"].includes(b.status) && balanceOf(b) > 0)
-    o.push(`<button class="btn btn-sm btn-gold" data-act="bk-pay" data-id="${b.id}">Payment</button>`);
+    o.push(`<button class="btn btn-gold btn-sm" data-act="bk-pay" data-id="${b.id}">Payment</button>`);
   if (LIVE.includes(b.status))
-    o.push(`<button class="btn btn-sm btn-danger" data-act="bk-status" data-to="cancelled" data-id="${b.id}">Cancel</button>`);
+    o.push(`<button class="btn btn-danger btn-sm" data-act="bk-status" data-to="cancelled" data-id="${b.id}">Cancel</button>`);
   return o.join("");
 }
 
@@ -813,9 +1200,9 @@ function bookingTable(list, withActions = true) {
   if (!list.length) return `<div class="empty">Koi booking nahi mili.</div>`;
   return `<div class="table-wrap"><table>
     <thead><tr><th>No.</th><th>Customer</th><th>Hall</th><th>Date</th><th>Guests</th><th>Total</th><th>Balance</th><th>Status</th>${withActions ? "<th>Actions</th>" : ""}</tr></thead>
-    <tbody>${list.map(b => `
-      <tr>
-        <td>${esc(b.booking_no)}</td>
+    <tbody>${list.map((b, i) => `
+      <tr style="--i:${i}">
+        <td><b>${esc(b.booking_no)}</b></td>
         <td>${esc(b.customers?.full_name)}<br><small class="muted">${esc(b.customers?.mobile)}</small></td>
         <td>${esc(hallById(b.hall_id)?.name || "—")}</td>
         <td>${dayOf(b.event_start)}</td>
@@ -836,40 +1223,45 @@ function viewBookings() {
         <option value="all">Sab bookings</option>
         ${Object.keys(STATUS_LABEL).map(s => `<option value="${s}" ${bkFilter === s ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}
       </select>
-      <button class="btn btn-emerald btn-sm" data-act="bk-new">+ Nayi Booking (Walk-in)</button>
+      <button class="btn btn-em btn-sm" data-act="bk-new">+ Nayi Booking (Walk-in)</button>
     </div>
     <div class="panel">${bookingTable(list)}</div>
-    <div class="panel"><h3>Booking Calendar</h3>${calendarHtml()}
-      <div class="legend"><span>🟡 Pending</span><span>🟢 Confirmed</span><span>🔵 Completed</span></div>
+    <div class="panel" style="--d:.1s"><h3>Booking Calendar</h3>${calendarHtml()}
+      <div class="legend">
+        <span style="--c:#c9a227">Pending</span>
+        <span style="--c:#1f7a48">Confirmed</span>
+        <span style="--c:#2a5d9c">Completed</span>
+      </div>
     </div>`;
 }
 
 function calendarHtml() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  const todayKey = todayStr();
   let cells = "";
   for (let i = 0; i < first; i++) cells += `<div class="cal-cell empty"></div>`;
   for (let d = 1; d <= days; d++) {
     const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
     const list = ADM.bookings.filter(b => dayOf(b.event_start) === ds && (LIVE.includes(b.status) || b.status === "completed"));
-    cells += `<div class="cal-cell ${list.length ? "has" : ""}"><span>${d}</span>
+    cells += `<div class="cal-cell ${list.length ? "has" : ""} ${ds === todayKey ? "today" : ""}"><span>${d}</span>
       ${list.map(b => `<small class="dot ${b.status}">${esc(hallById(b.hall_id)?.name || "")}</small>`).join("")}</div>`;
   }
   const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(w => `<div class="cal-wd">${w}</div>`).join("");
   return `
     <div class="cal-head">
-      <button class="btn btn-sm btn-ghost" data-act="cal-prev">‹</button>
+      <button class="btn btn-soft btn-sm" data-act="cal-prev">‹</button>
       <strong>${calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
-      <button class="btn btn-sm btn-ghost" data-act="cal-next">›</button>
+      <button class="btn btn-soft btn-sm" data-act="cal-next">›</button>
     </div>
     <div class="cal-grid">${wd}${cells}</div>`;
 }
 
 async function setBookingStatus(id, to) {
   if ((to === "cancelled" || to === "rejected") && !confirm(`Is booking ko ${STATUS_LABEL[to]} karna chahte hain?`)) return;
-  // Database trigger rejects invalid transitions; its message is shown here.
   const { error } = await sb.from("bookings").update({ status: to }).eq("id", id);
-  if (error) return alert(friendly(error));
+  if (error) return toast(friendly(error), "bad");
+  toast(`Booking ${STATUS_LABEL[to].toLowerCase()} ho gayi.`);
   await refresh();
 }
 
@@ -903,7 +1295,6 @@ function openBookingForm() {
       if (avail.error) return friendly(avail.error);
       if (avail.data.length) return "Is date par hall pehle se booked hai.";
 
-      // Reuse existing customer with same mobile, otherwise create one.
       let { data: cust } = await sb.from("customers").select("id")
         .eq("tenant_id", ADM.tenant.id).eq("mobile", mobile).limit(1).maybeSingle();
       if (!cust) {
@@ -920,6 +1311,7 @@ function openBookingForm() {
         special_requirements: fd.get("requirements") || null
       });
       if (error) return friendly(error);
+      toast("Booking save ho gayi.");
       await refresh();
       return null;
     });
@@ -930,7 +1322,11 @@ function openPayment(id) {
   if (!b) return;
   const bal = balanceOf(b), paid = paidOf(b);
   openModal(`Payment · ${b.booking_no}`, `
-    <p class="muted" style="margin-bottom:14px">Total ${money(b.estimated_total)} · Received ${money(paid)} · Remaining <strong>${money(bal)}</strong></p>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+      <div class="stat" style="padding:14px"><small>Total</small><strong style="font-size:1.1rem">${money(b.estimated_total)}</strong></div>
+      <div class="stat" style="padding:14px"><small>Received</small><strong style="font-size:1.1rem">${money(paid)}</strong></div>
+      <div class="stat accent" style="padding:14px"><small>Remaining</small><strong style="font-size:1.1rem">${money(bal)}</strong></div>
+    </div>
     <div class="grid2">
       <div class="field"><label>Kind</label>
         <select name="kind"><option value="advance">Advance</option><option value="partial">Partial</option><option value="final">Final</option><option value="refund">Refund</option></select></div>
@@ -950,6 +1346,7 @@ function openPayment(id) {
         method: fd.get("method"), received_on: fd.get("date") || todayStr(), notes: fd.get("notes") || null
       });
       if (error) return friendly(error);
+      toast("Payment record ho gayi.");
       await refresh();
       return null;
     });
@@ -958,18 +1355,18 @@ function openPayment(id) {
 /* ---------- Halls ---------- */
 function viewHalls() {
   return `
-    <div class="toolbar"><button class="btn btn-emerald btn-sm" data-act="hall-new">+ Naya Hall</button></div>
+    <div class="toolbar"><button class="btn btn-em btn-sm" data-act="hall-new">+ Naya Hall</button></div>
     <div class="panel"><div class="table-wrap"><table>
       <thead><tr><th>Image</th><th>Name</th><th>Capacity</th><th>Size</th><th>Price</th><th>Website</th><th>Actions</th></tr></thead>
-      <tbody>${ADM.halls.length ? ADM.halls.map(h => `
-        <tr>
-          <td>${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" />` : "—"}</td>
-          <td>${esc(h.name)}</td><td>${h.guest_capacity}</td><td>${h.size_sqft ? h.size_sqft + " sq ft" : "—"}</td>
+      <tbody>${ADM.halls.length ? ADM.halls.map((h, i) => `
+        <tr style="--i:${i}">
+          <td>${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" />` : `<div class="thumb ph">🏛️</div>`}</td>
+          <td><b>${esc(h.name)}</b></td><td>${h.guest_capacity}</td><td>${h.size_sqft ? h.size_sqft + " sq ft" : "—"}</td>
           <td>${money(h.base_price)}</td>
-          <td>${h.is_published ? `<span class="badge confirmed">Published</span>` : `<span class="badge pending">Hidden</span>`}</td>
+          <td>${h.is_published ? `<span class="badge published">Published</span>` : `<span class="badge hidden">Hidden</span>`}</td>
           <td><div class="actions">
-            <button class="btn btn-sm btn-ghost" data-act="hall-edit" data-id="${h.id}">Edit</button>
-            <button class="btn btn-sm btn-danger" data-act="hall-del" data-id="${h.id}">Delete</button>
+            <button class="btn btn-soft btn-sm" data-act="hall-edit" data-id="${h.id}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-act="hall-del" data-id="${h.id}">Delete</button>
           </div></td>
         </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi hall nahi.</td></tr>`}
       </tbody></table></div></div>`;
@@ -1010,6 +1407,7 @@ function openHall(id) {
     };
     const res = h ? await sb.from("halls").update(row).eq("id", h.id) : await sb.from("halls").insert(row);
     if (res.error) return friendly(res.error);
+    toast(h ? "Hall update ho gaya." : "Naya hall add ho gaya.");
     await refresh();
     return null;
   });
@@ -1019,7 +1417,6 @@ async function uploadImage(file) {
   const ext = file.name.split(".").pop().toLowerCase();
   if (!["jpg", "jpeg", "png", "webp"].includes(ext)) throw new Error("Sirf JPG, PNG ya WEBP image upload karein.");
   if (file.size > 5 * 1024 * 1024) throw new Error("Image 5 MB se chhoti honi chahiye.");
-  // Path must start with the tenant id; the storage policy checks it.
   const path = `${ADM.tenant.id}/halls/${crypto.randomUUID()}.${ext}`;
   const { error } = await sb.storage.from("tenant-media").upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error(friendly(error));
@@ -1029,24 +1426,25 @@ async function uploadImage(file) {
 async function deleteHall(id) {
   if (!confirm("Is hall ko delete karna chahte hain?")) return;
   const { error } = await sb.from("halls").delete().eq("id", id);
-  if (error) return alert(friendly(error) + " Ya hall ko 'Hidden' kar dein.");
+  if (error) return toast(friendly(error) + " Ya hall ko 'Hidden' kar dein.", "bad");
+  toast("Hall delete ho gaya.", "warn");
   await refresh();
 }
 
 /* ---------- Packages ---------- */
 function viewPackages() {
   return `
-    <div class="toolbar"><button class="btn btn-emerald btn-sm" data-act="pkg-new">+ Naya Package</button></div>
+    <div class="toolbar"><button class="btn btn-em btn-sm" data-act="pkg-new">+ Naya Package</button></div>
     <div class="panel"><div class="table-wrap"><table>
       <thead><tr><th>Name</th><th>Event</th><th>Price</th><th>Menu</th><th>Decoration</th><th>Website</th><th>Actions</th></tr></thead>
-      <tbody>${ADM.packages.length ? ADM.packages.map(p => `
-        <tr>
-          <td>${esc(p.name)}</td><td>${EVENT_LABEL[p.event_type] || "—"}</td><td>${money(p.price)}</td>
+      <tbody>${ADM.packages.length ? ADM.packages.map((p, i) => `
+        <tr style="--i:${i}">
+          <td><b>${esc(p.name)}</b></td><td>${EVENT_LABEL[p.event_type] || "—"}</td><td>${money(p.price)}</td>
           <td>${esc(p.menu_details || "—")}</td><td>${esc(p.decoration || "—")}</td>
-          <td>${p.is_published ? `<span class="badge confirmed">Published</span>` : `<span class="badge pending">Hidden</span>`}</td>
+          <td>${p.is_published ? `<span class="badge published">Published</span>` : `<span class="badge hidden">Hidden</span>`}</td>
           <td><div class="actions">
-            <button class="btn btn-sm btn-ghost" data-act="pkg-edit" data-id="${p.id}">Edit</button>
-            <button class="btn btn-sm btn-danger" data-act="pkg-del" data-id="${p.id}">Delete</button>
+            <button class="btn btn-soft btn-sm" data-act="pkg-edit" data-id="${p.id}">Edit</button>
+            <button class="btn btn-danger btn-sm" data-act="pkg-del" data-id="${p.id}">Delete</button>
           </div></td>
         </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi package nahi.</td></tr>`}
       </tbody></table></div></div>`;
@@ -1083,6 +1481,7 @@ function openPackage(id) {
     };
     const res = p ? await sb.from("packages").update(row).eq("id", p.id) : await sb.from("packages").insert(row);
     if (res.error) return friendly(res.error);
+    toast(p ? "Package update ho gaya." : "Naya package add ho gaya.");
     await refresh();
     return null;
   });
@@ -1091,7 +1490,8 @@ function openPackage(id) {
 async function deletePackage(id) {
   if (!confirm("Is package ko delete karna chahte hain? Purani bookings mein yeh 'None' ho jayega.")) return;
   const { error } = await sb.from("packages").delete().eq("id", id);
-  if (error) return alert(friendly(error));
+  if (error) return toast(friendly(error), "bad");
+  toast("Package delete ho gaya.", "warn");
   await refresh();
 }
 
@@ -1112,8 +1512,8 @@ function viewCustomers() {
   const list = Object.values(map);
   return `<div class="panel"><div class="table-wrap"><table>
     <thead><tr><th>Name</th><th>Mobile</th><th>Bookings</th><th>Total</th><th>Balance Due</th></tr></thead>
-    <tbody>${list.length ? list.map(c => `
-      <tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.spent)}</td><td>${money(c.balance)}</td></tr>`).join("")
+    <tbody>${list.length ? list.map((c, i) => `
+      <tr style="--i:${i}"><td><b>${esc(c.name)}</b></td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.spent)}</td><td>${money(c.balance)}</td></tr>`).join("")
       : `<tr><td colspan="5" class="empty">Koi customer nahi.</td></tr>`}
     </tbody></table></div></div>`;
 }
@@ -1127,19 +1527,19 @@ function viewPayments() {
   return `
     <div class="panel"><h3>Pending Payments</h3><div class="table-wrap"><table>
       <thead><tr><th>Booking</th><th>Customer</th><th>Date</th><th>Total</th><th>Remaining</th><th></th></tr></thead>
-      <tbody>${due.length ? due.map(b => `
-        <tr><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td><td>${dayOf(b.event_start)}</td>
-          <td>${money(b.estimated_total)}</td><td><strong>${money(balanceOf(b))}</strong></td>
-          <td><button class="btn btn-sm btn-gold" data-act="bk-pay" data-id="${b.id}">Record Payment</button></td></tr>`).join("")
+      <tbody>${due.length ? due.map((b, i) => `
+        <tr style="--i:${i}"><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td><td>${dayOf(b.event_start)}</td>
+          <td>${money(b.estimated_total)}</td><td><b>${money(balanceOf(b))}</b></td>
+          <td><button class="btn btn-gold btn-sm" data-act="bk-pay" data-id="${b.id}">Record Payment</button></td></tr>`).join("")
         : `<tr><td colspan="6" class="empty">Koi pending payment nahi.</td></tr>`}
       </tbody></table></div></div>
-    <div class="panel"><h3>Payment History</h3><div class="table-wrap"><table>
+    <div class="panel" style="--d:.1s"><h3>Payment History</h3><div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Booking</th><th>Customer</th><th>Kind</th><th>Method</th><th>Amount</th><th>Note</th><th></th></tr></thead>
-      <tbody>${rows.length ? rows.map(({ b, p }) => `
-        <tr><td>${p.received_on}</td><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td>
+      <tbody>${rows.length ? rows.map(({ b, p }, i) => `
+        <tr style="--i:${i}"><td>${p.received_on}</td><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td>
           <td>${p.kind}</td><td>${METHOD_LABEL[p.method] || p.method}</td>
           <td>${p.kind === "refund" ? "−" : ""}${money(p.amount)}</td><td>${esc(p.notes)}</td>
-          <td><button class="btn btn-sm btn-danger" data-act="pay-del" data-id="${p.id}">Delete</button></td></tr>`).join("")
+          <td><button class="btn btn-danger btn-sm" data-act="pay-del" data-id="${p.id}">Delete</button></td></tr>`).join("")
         : `<tr><td colspan="8" class="empty">Koi payment record nahi.</td></tr>`}
       </tbody></table></div></div>`;
 }
@@ -1147,7 +1547,8 @@ function viewPayments() {
 async function deletePayment(id) {
   if (!confirm("Yeh payment record delete karna chahte hain?")) return;
   const { error } = await sb.from("payments").delete().eq("id", id);
-  if (error) return alert(friendly(error));
+  if (error) return toast(friendly(error), "bad");
+  toast("Payment delete ho gayi.", "warn");
   await refresh();
 }
 
@@ -1161,15 +1562,15 @@ function viewExpenses() {
         <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" required /></div>
         <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
         <div class="field"><label>Note</label><input name="note" /></div>
-        <div class="field"><button class="btn btn-emerald btn-sm" type="submit">Add Expense</button></div>
+        <div class="field"><button class="btn btn-em btn-sm" type="submit">Add Expense</button></div>
       </form>
     </div>
-    <div class="panel"><h3>Expense Records <span class="muted">(Total: ${money(total)})</span></h3>
+    <div class="panel" style="--d:.1s"><h3>Expense Records <span class="badge published">Total ${money(total)}</span></h3>
       <div class="table-wrap"><table>
         <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
-        <tbody>${ADM.expenses.length ? ADM.expenses.map(x => `
-          <tr><td>${x.spent_on}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.description)}</td>
-            <td><button class="btn btn-sm btn-danger" data-act="exp-del" data-id="${x.id}">Delete</button></td></tr>`).join("")
+        <tbody>${ADM.expenses.length ? ADM.expenses.map((x, i) => `
+          <tr style="--i:${i}"><td>${x.spent_on}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.description)}</td>
+            <td><button class="btn btn-danger btn-sm" data-act="exp-del" data-id="${x.id}">Delete</button></td></tr>`).join("")
           : `<tr><td colspan="5" class="empty">Koi expense nahi.</td></tr>`}
         </tbody></table></div></div>`;
 }
@@ -1177,7 +1578,8 @@ function viewExpenses() {
 async function deleteExpense(id) {
   if (!confirm("Yeh expense delete karna chahte hain?")) return;
   const { error } = await sb.from("expenses").delete().eq("id", id);
-  if (error) return alert(friendly(error));
+  if (error) return toast(friendly(error), "bad");
+  toast("Expense delete ho gaya.", "warn");
   await refresh();
 }
 
@@ -1198,25 +1600,25 @@ function viewReports() {
       <select data-role="report-year">${years.map(y => `<option value="${y}" ${y === reportYear ? "selected" : ""}>${y}</option>`).join("")}</select>
     </div>
     <div class="stats">
-      ${stat("Income (received)", money(totals.income))}
-      ${stat("Expenses", money(totals.exp))}
-      ${stat("Net Profit / Loss", money(totals.net))}
-      ${stat("Completed Bookings", cnt("completed"))}
+      ${stat("Income (received)", totals.income, true, true, 0)}
+      ${stat("Expenses", totals.exp, true, false, 1)}
+      ${stat("Net Profit / Loss", totals.net, true, false, 2)}
+      ${stat("Completed Bookings", cnt("completed"), false, false, 3)}
     </div>
     <div class="panel"><h3>Monthly Income</h3>
-      <div class="bars">${months.map(m => `
-        <div class="bar-col"><div class="bar" style="height:${Math.round(m.income / max * 100)}%"><span>${m.income ? money(m.income) : ""}</span></div><small>${m.label}</small></div>`).join("")}
+      <div class="bars">${months.map((m, i) => `
+        <div class="bar-col"><div class="bar" style="--h:${Math.max(3, Math.round(m.income / max * 100))}%;--d:${i * 0.05}s"><span>${m.income ? money(m.income) : ""}</span></div><small>${m.label}</small></div>`).join("")}
       </div></div>
-    <div class="panel"><h3>Profit &amp; Loss — ${reportYear}</h3><div class="table-wrap"><table>
+    <div class="panel" style="--d:.1s"><h3>Profit &amp; Loss — ${reportYear}</h3><div class="table-wrap"><table>
       <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
       <tbody>
-        ${months.map(m => `<tr><td>${m.label}</td><td>${money(m.income)}</td><td>${money(m.exp)}</td>
-          <td style="color:${m.net < 0 ? "var(--danger)" : "var(--ok)"}">${money(m.net)}</td></tr>`).join("")}
-        <tr style="font-weight:700;background:#faf7ee"><td>Total</td><td>${money(totals.income)}</td><td>${money(totals.exp)}</td><td>${money(totals.net)}</td></tr>
+        ${months.map((m, i) => `<tr style="--i:${i}"><td>${m.label}</td><td>${money(m.income)}</td><td>${money(m.exp)}</td>
+          <td style="color:${m.net < 0 ? "var(--bad)" : "var(--ok)"};font-weight:600">${money(m.net)}</td></tr>`).join("")}
+        <tr style="font-weight:700;background:#faf7ef"><td>Total</td><td>${money(totals.income)}</td><td>${money(totals.exp)}</td><td>${money(totals.net)}</td></tr>
       </tbody></table></div></div>
-    <div class="panel"><h3>Booking Status Summary</h3><div class="table-wrap"><table>
+    <div class="panel" style="--d:.2s"><h3>Booking Status Summary</h3><div class="table-wrap"><table>
       <thead><tr><th>Status</th><th>Count</th></tr></thead>
-      <tbody>${Object.keys(STATUS_LABEL).map(s => `<tr><td><span class="badge ${s}">${STATUS_LABEL[s]}</span></td><td>${cnt(s)}</td></tr>`).join("")}</tbody>
+      <tbody>${Object.keys(STATUS_LABEL).map((s, i) => `<tr style="--i:${i}"><td><span class="badge ${s}">${STATUS_LABEL[s]}</span></td><td>${cnt(s)}</td></tr>`).join("")}</tbody>
     </table></div></div>`;
 }
 
@@ -1236,10 +1638,10 @@ function viewSettings() {
           <div class="field"><label>Google Maps Link (https://)</label><input name="google_maps_url" value="${esc(t.google_maps_url)}" /></div>
         </div>
         <div class="field"><label>Address</label><input name="address" value="${esc(t.address)}" /></div>
-        <h3 style="margin:14px 0;color:var(--emerald)">Home Page Text</h3>
-        <div class="field"><label>Hero Title</label><input name="hero_title" value="${esc(ws.hero_title)}" /></div>
+        <h3 style="margin:18px 0 12px;font-size:1.05rem">Home Page Text</h3>
+        <div class="field"><label>Hero Title (comma se do lines banayein)</label><input name="hero_title" value="${esc(ws.hero_title)}" /></div>
         <div class="field"><label>Hero Subtitle</label><input name="hero_subtitle" value="${esc(ws.hero_subtitle)}" /></div>
-        <button class="btn btn-emerald btn-sm" type="submit" style="width:auto">Save Settings</button>
+        <button class="btn btn-em" type="submit">Save Settings</button>
       </form>
     </div>`;
 }
@@ -1252,8 +1654,8 @@ function openModal(title, bodyHtml, onSave) {
       ${bodyHtml}
       <div class="form-msg" id="mMsg"></div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-ghost" id="mCancel">Cancel</button>
-        <button type="submit" class="btn btn-emerald" id="mSave">Save</button>
+        <button type="button" class="btn btn-soft" id="mCancel">Cancel</button>
+        <button type="submit" class="btn btn-em" id="mSave">Save</button>
       </div>
     </form>`;
   modalSave = onSave;
@@ -1261,18 +1663,20 @@ function openModal(title, bodyHtml, onSave) {
   q("#mCancel").onclick = closeModal;
   q("#mForm").addEventListener("submit", async e => {
     e.preventDefault();
-    q("#mSave").disabled = true;
+    const btn = q("#mSave");
+    btn.classList.add("loading");
     let err;
     try { err = await modalSave(new FormData(e.target)); }
     catch (ex) { err = friendly(ex); }
-    q("#mSave").disabled = false;
-    if (err) q("#mMsg").textContent = err;
+    btn.classList.remove("loading");
+    if (err) { q("#mMsg").textContent = err; shakeEl(q(".modal")); }
     else closeModal();
   });
 }
 function closeModal() { q("#modal").classList.add("hidden"); modalSave = null; }
 q("#modalClose").addEventListener("click", closeModal);
 q("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
 /* ===================== ADMIN EVENTS ===================== */
 q("#adminContent").addEventListener("click", async e => {
@@ -1309,20 +1713,21 @@ q("#adminContent").addEventListener("submit", async e => {
 
   if (e.target.dataset.form === "expense") {
     const amount = Number(fd.get("amount"));
-    if (!(amount > 0)) return alert("Amount sahi likhein.");
+    if (!(amount > 0)) return toast("Amount sahi likhein.", "bad");
     const { error } = await sb.from("expenses").insert({
       tenant_id: ADM.tenant.id, category: fd.get("category").trim(), amount,
       spent_on: fd.get("date") || todayStr(), description: fd.get("note") || null
     });
-    if (error) return alert(friendly(error));
+    if (error) return toast(friendly(error), "bad");
+    toast("Expense add ho gaya.");
     await refresh();
   }
 
   if (e.target.dataset.form === "settings") {
     const name = fd.get("business_name").trim();
-    if (name.length < 2) return alert("Business name likhein.");
+    if (name.length < 2) return toast("Business name likhein.", "bad");
     const map = (fd.get("google_maps_url") || "").trim();
-    if (map && !/^https:\/\//.test(map)) return alert("Google Maps link https:// se shuru hona chahiye.");
+    if (map && !/^https:\/\//.test(map)) return toast("Google Maps link https:// se shuru hona chahiye.", "bad");
 
     const t = await sb.from("tenants").update({
       business_name: name,
@@ -1333,20 +1738,20 @@ q("#adminContent").addEventListener("submit", async e => {
       address: fd.get("address").trim() || null,
       google_maps_url: map || null
     }).eq("id", ADM.tenant.id);
-    if (t.error) return alert(friendly(t.error));
+    if (t.error) return toast(friendly(t.error), "bad");
 
     const ws = await sb.from("website_settings").upsert({
       tenant_id: ADM.tenant.id,
       hero_title: fd.get("hero_title").trim() || null,
       hero_subtitle: fd.get("hero_subtitle").trim() || null
     });
-    if (ws.error) return alert(friendly(ws.error));
+    if (ws.error) return toast(friendly(ws.error), "bad");
 
     const { data: t2 } = await sb.from("tenants").select("*").eq("id", ADM.tenant.id).single();
     ADM.tenant = t2;
     await loadAdminData();
+    toast("Settings save ho gayi hain.");
     renderAdmin();
-    alert("Settings save ho gayi hain.");
   }
 });
 
