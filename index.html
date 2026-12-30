@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TGC Wedding Hall & Marquee</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root{--emerald:#0b4d3b;--emerald-dark:#073427;--gold:#c9a227;--gold-light:#e8d28a;--bg:#faf8f3;--text:#1f2a26;--muted:#6b7570;--white:#fff;--border:#ece7d8;--danger:#b03a2e;--ok:#1e6b3a;--warn:#a8720a;--radius:14px;--shadow:0 8px 24px rgba(11,77,59,.08)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  img{max-width:100%;display:block}
+  .hidden{display:none!important}
+  .muted{color:var(--muted);font-size:.9rem}
+
+  /* ---------- public ---------- */
+  header{position:sticky;top:0;z-index:50;background:var(--white);border-bottom:1px solid var(--border)}
+  .nav{max-width:1200px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
+  .logo{font-weight:700;font-size:1.4rem;color:var(--emerald);letter-spacing:1px}
+  .logo span{color:var(--gold)}
+  .nav ul{display:flex;gap:22px;list-style:none}
+  .nav a{text-decoration:none;color:var(--text);font-weight:500;font-size:.95rem}
+  .nav a:hover{color:var(--gold)}
+  .menu-btn{display:none;background:none;border:none;font-size:1.6rem;cursor:pointer;color:var(--emerald)}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:transform .2s,background .2s;font-size:1rem;font-family:inherit}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .btn-gold{background:var(--gold);color:var(--emerald-dark)}
+  .btn-gold:hover{background:var(--gold-light)}
+  .btn-outline{border:2px solid var(--gold-light);color:var(--white);background:transparent;margin-left:10px}
+  .btn-emerald{background:var(--emerald);color:var(--white);width:100%}
+  .btn-emerald:hover{background:var(--emerald-dark)}
+  .btn-ghost{background:#f3efe0;color:var(--emerald)}
+  .btn-danger{background:#fbe9e7;color:var(--danger)}
+  .btn-sm{padding:6px 12px;font-size:.8rem;width:auto;transform:none}
+  .btn-sm:hover{transform:none}
+  .hero{background:linear-gradient(135deg,rgba(7,52,39,.92),rgba(11,77,59,.75)),url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80") center/cover;color:var(--white);text-align:center;padding:120px 20px}
+  .hero h1{font-size:clamp(2rem,5vw,3.4rem);font-family:Georgia,serif;margin-bottom:14px}
+  .hero h1 span{color:var(--gold-light)}
+  .hero p{max-width:620px;margin:0 auto 30px;font-size:1.1rem;opacity:.92}
+  section{padding:80px 20px}
+  .container{max-width:1200px;margin:auto}
+  .section-title{text-align:center;margin-bottom:44px}
+  .section-title h2{font-family:Georgia,serif;font-size:clamp(1.7rem,3.5vw,2.4rem);color:var(--emerald)}
+  .section-title p{color:var(--muted);margin-top:8px}
+  .divider{width:70px;height:3px;background:var(--gold);margin:14px auto 0;border-radius:4px}
+  .alt{background:var(--white)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:transform .25s}
+  .card:hover{transform:translateY(-6px)}
+  .card img{height:210px;width:100%;object-fit:cover;background:#eee}
+  .card-body{padding:22px}
+  .card-body h3{color:var(--emerald);margin-bottom:6px;font-size:1.2rem}
+  .card-body p{color:var(--muted);font-size:.95rem}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  .tag{background:#f3efe0;color:var(--emerald);font-size:.78rem;padding:4px 10px;border-radius:999px}
+  .price{font-size:1.25rem;font-weight:700;color:var(--gold);margin-top:10px}
+  .package{border:1px solid var(--border);border-radius:var(--radius);padding:34px 26px;text-align:center;background:var(--white);transition:transform .25s}
+  .package:hover{transform:translateY(-6px)}
+  .package.featured{background:var(--emerald);color:var(--white);border-color:var(--emerald);box-shadow:0 16px 36px rgba(11,77,59,.3)}
+  .package h3{font-size:1.3rem;margin-bottom:8px}
+  .package .amount{font-size:2rem;color:var(--gold);font-weight:700;margin:12px 0}
+  .package.featured .amount{color:var(--gold-light)}
+  .package ul{list-style:none;margin:18px 0 24px;text-align:left}
+  .package li{padding:7px 0;border-bottom:1px dashed #ddd6bf;font-size:.95rem}
+  .package.featured li{border-color:rgba(255,255,255,.2)}
+  .package li::before{content:"✓ ";color:var(--gold);font-weight:700}
+  .booking-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:start}
+  .info-box{background:var(--emerald);color:var(--white);border-radius:var(--radius);padding:34px}
+  .info-box h3{font-family:Georgia,serif;font-size:1.6rem;margin-bottom:12px}
+  .info-box li{list-style:none;margin:10px 0;padding-left:26px;position:relative}
+  .info-box li::before{content:"◆";color:var(--gold-light);position:absolute;left:0}
+  form.booking{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:34px}
+  .auth-box{background:#f3efe0;border-radius:10px;padding:14px;margin-bottom:18px;font-size:.92rem}
+  .auth-inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:center}
+  .auth-inline input{padding:9px 12px;border:1.5px solid #ddd6bf;border-radius:10px;font-family:inherit}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{margin-bottom:16px;display:flex;flex-direction:column}
+  .field label{font-size:.9rem;font-weight:600;margin-bottom:6px;color:var(--emerald-dark)}
+  .field input,.field select,.field textarea{padding:11px 14px;border:1.5px solid #ddd6bf;border-radius:10px;font-size:.97rem;font-family:inherit;background:#fffdf8}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
+  .field textarea{min-height:80px;resize:vertical}
+  .error{color:var(--danger);font-size:.85rem;min-height:18px;margin-top:4px}
+  .status{margin-top:16px;padding:14px;border-radius:10px;display:none;font-size:.95rem}
+  .status.ok{display:block;background:#e6f4ea;color:var(--ok)}
+  .status.bad{display:block;background:#fbe9e7;color:var(--danger)}
+  .note{font-size:.88rem;color:var(--muted);margin-top:6px}
+  .estimate{background:#f3efe0;color:var(--emerald-dark);padding:12px 14px;border-radius:10px;margin-bottom:16px;font-weight:600}
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;text-align:center}
+  .contact-card{background:var(--white);padding:28px 20px;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .contact-card h4{color:var(--emerald);margin-bottom:6px}
+  .contact-card p{color:var(--muted)}
+  footer{background:var(--emerald-dark);color:#d9e5df;text-align:center;padding:30px 20px;font-size:.9rem}
+  footer strong{color:var(--gold-light)}
+  footer a{color:var(--gold-light)}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--emerald-dark),var(--emerald));padding:20px}
+  .login-card{background:var(--white);width:100%;max-width:400px;border-radius:var(--radius);padding:36px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .login-card .logo{text-align:center}
+  .login-card p{text-align:center;margin-bottom:22px}
+  .back-link{display:block;text-align:center;margin-top:16px;color:var(--emerald);font-size:.9rem}
+
+  /* ---------- admin ---------- */
+  .admin{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+  .sidebar{background:var(--emerald-dark);color:#d9e5df;padding:22px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .sidebar .logo{color:var(--white);padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px;font-size:1.1rem}
+  .sidebar nav{display:flex;flex-direction:column;gap:4px;flex:1}
+  .sidebar nav button{background:none;border:none;color:#d9e5df;text-align:left;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:.95rem;font-family:inherit}
+  .sidebar nav button:hover{background:rgba(255,255,255,.06)}
+  .sidebar nav button.active{background:var(--gold);color:var(--emerald-dark);font-weight:600}
+  .side-foot{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+  .side-foot a{color:var(--gold-light);font-size:.9rem;text-decoration:none}
+  .admin-main{padding:26px;min-width:0}
+  .admin-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px;flex-wrap:wrap}
+  .admin-top h2{font-family:Georgia,serif;color:var(--emerald);font-size:1.7rem}
+  .warn-bar{background:#fdf3d8;color:var(--warn);padding:12px 16px;border-radius:10px;margin-bottom:18px;font-size:.92rem}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar select{padding:9px 12px;border:1.5px solid #ddd6bf;border-radius:10px;font-family:inherit;background:var(--white)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:22px}
+  .stat{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-left:4px solid var(--gold)}
+  .stat small{color:var(--muted);font-size:.82rem}
+  .stat strong{display:block;font-size:1.45rem;color:var(--emerald);margin-top:4px}
+  .panel{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:22px}
+  .panel h3{color:var(--emerald);margin-bottom:14px;font-size:1.1rem}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+  th{color:var(--emerald);font-weight:600;background:#faf7ee;white-space:nowrap}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .thumb{width:56px;height:40px;object-fit:cover;border-radius:8px;background:#eee}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
+  .badge.pending{background:#fdf3d8;color:var(--warn)}
+  .badge.confirmed{background:#e6f4ea;color:var(--ok)}
+  .badge.completed{background:#e4eefb;color:#2a5d9c}
+  .badge.rejected,.badge.cancelled{background:#fbe9e7;color:var(--danger)}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:220px;padding-top:24px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:60px;background:linear-gradient(var(--gold),var(--emerald));border-radius:8px 8px 0 0;min-height:4px;position:relative}
+  .bar span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;color:var(--emerald)}
+  .bar-col small{margin-top:6px;color:var(--muted);font-size:.78rem}
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-wd{text-align:center;font-size:.8rem;color:var(--muted);font-weight:600;padding:4px}
+  .cal-cell{min-height:74px;background:#faf7ee;border-radius:10px;padding:6px;font-size:.85rem;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+  .cal-cell.empty{background:transparent}
+  .cal-cell.has{background:#f3efe0}
+  .dot{font-size:.7rem;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot.pending{background:#fdf3d8;color:var(--warn)}
+  .dot.confirmed{background:#d4ecd9;color:var(--ok)}
+  .dot.completed{background:#e4eefb;color:#2a5d9c}
+  .legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+  .inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+  .inline-form .field{margin-bottom:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-msg{color:var(--danger);font-size:.9rem;min-height:20px;margin-top:6px}
+  .modal-bg{position:fixed;inset:0;background:rgba(7,52,39,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:var(--white);border-radius:var(--radius);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;padding:26px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .modal-head h3{color:var(--emerald);font-size:1.2rem}
+  .modal-head button{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+  .modal-actions .btn{width:auto}
+
+  @media (max-width:860px){
+    .booking-wrap{grid-template-columns:1fr}
+    .menu-btn{display:block}
+    .nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--white);padding:20px;gap:16px;border-bottom:1px solid var(--border)}
+    .nav ul.open{display:flex}
+    .hero{padding:90px 20px}
+    .btn-outline{margin:10px 0 0 0;display:inline-block}
+    .admin{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:14px}
+    .sidebar .logo{padding-bottom:10px;margin-bottom:10px}
+    .sidebar nav{flex-direction:row;overflow-x:auto}
+    .sidebar nav button{white-space:nowrap}
+    .side-foot{flex-direction:row;justify-content:space-between;padding-top:10px}
+  }
+  @media (max-width:520px){
+    .form-row,.grid2{grid-template-columns:1fr}
+    form.booking,.info-box{padding:22px}
+    section{padding:60px 16px}
+    .admin-main{padding:16px}
+    .cal-cell{min-height:56px}
+    .cal-cell .dot{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PUBLIC WEBSITE ================= -->
+<div id="site">
+  <header>
+    <nav class="nav">
+      <div class="logo" id="brandName">TGC<span>.</span> Marquee</div>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <ul id="navMenu">
+        <li><a href="#halls">Halls</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#booking">Booking</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1 id="heroTitle">Apki Khushi, <span>Hamara Aangan</span></h1>
+      <p id="heroSub"></p>
+      <a href="#booking" class="btn btn-gold">Abhi Booking Karein</a>
+      <a href="#packages" class="btn btn-outline">Packages Dekhein</a>
+    </div>
+  </section>
+
+  <section id="halls">
+    <div class="container">
+      <div class="section-title"><h2>Hamare Halls</h2><div class="divider"></div></div>
+      <div class="grid" id="hallGrid"></div>
+    </div>
+  </section>
+
+  <section id="packages" class="alt">
+    <div class="container">
+      <div class="section-title"><h2>Packages</h2><div class="divider"></div></div>
+      <div class="grid" id="pkgGrid"></div>
+    </div>
+  </section>
+
+  <section id="booking">
+    <div class="container">
+      <div class="section-title"><h2>Booking Request</h2><div class="divider"></div></div>
+      <div class="booking-wrap">
+        <div class="info-box">
+          <h3>Booking ka Tareeqa</h3>
+          <ul>
+            <li>Pehle apne account se register ya login karein</li>
+            <li>Hall aur date chunein (availability foran dikhai degi)</li>
+            <li>Package select karein aur estimated price dekhein</li>
+            <li>Request submit karein</li>
+            <li>Owner ki confirmation ka intezar karein</li>
+          </ul>
+        </div>
+        <div>
+          <div class="auth-box" id="custBox"></div>
+          <form class="booking" id="bookingForm" novalidate>
+            <div class="form-row">
+              <div class="field"><label for="name">Naam *</label><input id="name" /><div class="error" data-error="name"></div></div>
+              <div class="field"><label for="mobile">Mobile *</label><input id="mobile" placeholder="0300-1234567" /><div class="error" data-error="mobile"></div></div>
+            </div>
+            <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" /><div class="error" data-error="email"></div></div>
+            <div class="form-row">
+              <div class="field"><label for="hall">Hall *</label><select id="hall"></select><div class="error" data-error="hall"></div></div>
+              <div class="field"><label for="eventType">Event Type *</label>
+                <select id="eventType">
+                  <option value="">Select karein</option>
+                  <option value="barat">Barat</option><option value="walima">Walima</option>
+                  <option value="mehndi">Mehndi</option><option value="nikah">Nikah</option>
+                  <option value="birthday">Birthday</option><option value="corporate">Corporate</option>
+                </select>
+                <div class="error" data-error="eventType"></div></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="date">Event Date *</label><input id="date" type="date" /><div class="error" data-error="date"></div><div class="note" id="availNote"></div></div>
+              <div class="field"><label for="guests">Mehman ki Tadaad *</label><input id="guests" type="number" min="1" /><div class="error" data-error="guests"></div></div>
+            </div>
+            <div class="field"><label for="package">Package</label><select id="package"></select></div>
+            <div class="estimate" id="estimate">Estimated price: PKR 0</div>
+            <div class="field"><label for="requirements">Khaas Zaroorat</label><textarea id="requirements"></textarea></div>
+            <button type="submit" class="btn btn-emerald" id="bookBtn">Booking Request Bhejein</button>
+            <div class="status" id="formStatus"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="alt">
+    <div class="container">
+      <div class="section-title"><h2>Rabta Karein</h2><div class="divider"></div></div>
+      <div class="contact-grid">
+        <div class="contact-card"><h4>Phone</h4><p id="cPhone"></p></div>
+        <div class="contact-card"><h4>WhatsApp</h4><p id="cWa"></p></div>
+        <div class="contact-card"><h4>Address</h4><p id="cAddr"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong id="footName"></strong></p>
+    <p>&copy; 2026 Tamam huqooq mehfooz hain.</p>
+    <p style="margin-top:10px"><a href="#admin">Owner Login</a></p>
+  </footer>
+</div>
+
+<!-- ================= OWNER LOGIN ================= -->
+<div id="adminLogin" class="login-wrap hidden">
+  <form class="login-card" id="loginForm">
+    <div class="logo">TGC<span>.</span> Admin</div>
+    <p class="muted">Owner Login</p>
+    <div class="field"><label>Email</label><input name="email" type="email" required /></div>
+    <div class="field"><label>Password</label><input name="password" type="password" required /></div>
+    <div class="error" id="loginErr"></div>
+    <button type="submit" class="btn btn-emerald" id="loginBtn">Login</button>
+    <a href="#" class="back-link">← Website par wapas</a>
+  </form>
+</div>
+
+<!-- ================= OWNER ADMIN ================= -->
+<div id="adminWrap" class="admin hidden">
+  <aside class="sidebar">
+    <div class="logo" id="sideName">TGC<span>.</span> Admin</div>
+    <nav id="adminNav">
+      <button data-section="dashboard">Dashboard</button>
+      <button data-section="bookings">Bookings</button>
+      <button data-section="halls">Halls</button>
+      <button data-section="packages">Packages</button>
+      <button data-section="customers">Customers</button>
+      <button data-section="payments">Payments</button>
+      <button data-section="expenses">Expenses</button>
+      <button data-section="reports">Reports</button>
+      <button data-section="settings">Website Settings</button>
+    </nav>
+    <div class="side-foot">
+      <a href="#">← Website</a>
+      <button class="btn btn-sm btn-ghost" id="logoutBtn">Logout</button>
+    </div>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-top"><h2 id="adminTitle">Dashboard</h2><span class="muted" id="ownerEmail"></span></div>
+    <div id="subWarn"></div>
+    <div id="adminContent"><p class="muted">Loading...</p></div>
+  </main>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal-bg hidden" id="modal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIG
+   SUPABASE_URL: Dashboard > Project Settings > API > Project URL
+   SUPABASE_ANON_KEY: publishable key (frontend par safe, RLS data protect karti hai)
+   Secret key kabhi yahan NA dalein.
+   ===================================================================== */
+const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_1yqx2O_mpDy9ajKT94N8Xw_GI1PoE7_";
+const TZ = "+05:00"; // Pakistan (Asia/Karachi), no DST
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ===================== STATE ===================== */
+const PUB = { tenant: null, settings: null, halls: [], packages: [] };
+const ADM = { owner: null, email: "", tenant: null, halls: [], packages: [], bookings: [], expenses: [], websiteSettings: null, subActive: false };
+const LIVE = ["pending", "confirmed"];
+let section = "dashboard", bkFilter = "all", reportYear = new Date().getFullYear();
+let calMonth = startOfMonth(new Date());
+let modalSave = null;
+
+const STATUS_LABEL = { pending: "Pending", confirmed: "Confirmed", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled" };
+const EVENT_LABEL = { barat: "Barat", walima: "Walima", mehndi: "Mehndi", nikah: "Nikah", birthday: "Birthday", corporate: "Corporate", other: "Other" };
+const METHOD_LABEL = { cash: "Cash", bank_transfer: "Bank Transfer", easypaisa: "Easypaisa", jazzcash: "JazzCash", card: "Card", other: "Other" };
+
+/* ===================== HELPERS ===================== */
+const q = (s, r = document) => r.querySelector(s);
+const qa = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = n => "PKR " + Math.round(Number(n || 0)).toLocaleString();
+const pad = n => String(n).padStart(2, "0");
+const todayStr = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+const nextDay = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+const dayStart = d => d + "T00:00:00" + TZ;
+const dayOf = iso => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+const paidOf = b => (b.payments || []).reduce((s, p) => s + (p.kind === "refund" ? -Number(p.amount) : Number(p.amount)), 0);
+const balanceOf = b => Number(b.estimated_total) - paidOf(b);
+const hallById = id => ADM.halls.find(h => h.id === id);
+const pkgById = id => ADM.packages.find(p => p.id === id);
+
+function imageUrl(path) {
+  if (!path) return "";
+  if (/^https:\/\//.test(path)) return path;
+  return sb.storage.from("tenant-media").getPublicUrl(path).data.publicUrl;
+}
+
+// Short, readable messages for Supabase / database errors.
+function friendly(err) {
+  const m = err?.message || "";
+  if (err?.code === "23P01") return "Is hall par is date ki booking pehle se mojood hai.";
+  if (err?.code === "23503") return "Ye record delete nahi ho sakta, pehle is se judi bookings hatayein.";
+  if (err?.code === "42501") return "Aap ko ye kaam karne ki ijazat nahi (approval ya subscription check karein).";
+  if (m) return m;
+  return "Kuch masla aaya. Dobara koshish karein.";
+}
+
+/* ===================== TENANT RESOLUTION ===================== */
+// royal.yourdomain.com  ya  localhost par  ?t=royal
+function tenantSlug() {
+  const t = new URLSearchParams(location.search).get("t");
+  if (t) return t.toLowerCase();
+  const parts = location.hostname.split(".");
+  if (parts.length >= 3 && parts[0] !== "www") return parts[0].toLowerCase();
+  return null;
+}
+
+/* ===================== PUBLIC DATA ===================== */
+async function loadPublic() {
+  const slug = tenantSlug();
+  PUB.tenant = null;
+  if (!slug) return;
+  const { data: t } = await sb.from("tenants_public").select("*").eq("slug", slug).maybeSingle();
+  PUB.tenant = t || null;
+  if (!t) return;
+  const [s, h, p] = await Promise.all([
+    sb.from("website_settings").select("*").eq("tenant_id", t.id).maybeSingle(),
+    sb.from("halls").select("*").eq("tenant_id", t.id).eq("is_published", true).eq("is_active", true).order("name"),
+    sb.from("packages").select("*").eq("tenant_id", t.id).eq("is_published", true).order("name")
+  ]);
+  PUB.settings = s.data;
+  PUB.halls = h.data || [];
+  PUB.packages = p.data || [];
+}
+
+function renderPublic() {
+  const t = PUB.tenant;
+  const ws = PUB.settings || {};
+  if (!t) {
+    q("#brandName").innerHTML = `TGC<span>.</span> Marquee`;
+    q("#heroTitle").textContent = "Website nahi mili";
+    q("#heroSub").textContent = "Is address par koi business active nahi hai.";
+    q("#hallGrid").innerHTML = `<p class="muted">Business ka link check karein.</p>`;
+    q("#pkgGrid").innerHTML = "";
+    q("#footName").textContent = "TGC Wedding Hall & Marquee";
+    return;
+  }
+  q("#brandName").textContent = t.business_name;
+  q("#footName").textContent = t.business_name;
+  q("#heroTitle").innerHTML = esc(ws.hero_title || "Apki Khushi, Hamara Aangan")
+    .replace(/^(.*?),\s*(.*)$/, (_, a, b) => `${a}, <span>${b}</span>`);
+  q("#heroSub").textContent = ws.hero_subtitle || t.tagline || "";
+  q("#cPhone").textContent = t.phone || "—";
+  q("#cWa").textContent = t.whatsapp || "—";
+  q("#cAddr").textContent = t.address || "—";
+
+  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map(h => `
+    <div class="card">
+      ${h.image_paths?.[0] ? `<img src="${esc(imageUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div style="height:210px;background:#eee"></div>`}
+      <div class="card-body">
+        <h3>${esc(h.name)}</h3>
+        <p>Capacity: ${h.guest_capacity} mehman${h.size_sqft ? " · " + h.size_sqft + " sq ft" : ""}</p>
+        <div class="tags">${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
+        <p class="price">From ${money(h.base_price)}</p>
+      </div>
+    </div>`).join("") : `<p class="muted">Abhi koi hall publish nahi hua.</p>`;
+
+  q("#pkgGrid").innerHTML = PUB.packages.length ? PUB.packages.map((p, i) => {
+    const feat = i === 1 && PUB.packages.length > 1;
+    return `
+    <div class="package ${feat ? "featured" : ""}">
+      <h3>${esc(p.name)}</h3>
+      <div class="amount">${money(p.price)}</div>
+      <ul>
+        ${p.menu_details ? `<li>${esc(p.menu_details)}</li>` : ""}
+        ${p.decoration ? `<li>${esc(p.decoration)}</li>` : ""}
+        ${p.stage_setup ? `<li>${esc(p.stage_setup)}</li>` : ""}
+        ${p.seating_arrangement ? `<li>${esc(p.seating_arrangement)}</li>` : ""}
+      </ul>
+      <button class="btn ${feat ? "btn-gold" : "btn-emerald"}" data-pkg-id="${p.id}">Select Karein</button>
+    </div>`;
+  }).join("") : `<p class="muted">Abhi koi package publish nahi hua.</p>`;
+
+  const hallSel = q("#hall"), pkgSel = q("#package");
+  const hv = hallSel.value, pv = pkgSel.value;
+  hallSel.innerHTML = `<option value="">Hall select karein</option>` +
+    PUB.halls.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("");
+  pkgSel.innerHTML = `<option value="">Baad mein decide karenge</option>` +
+    PUB.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
+  hallSel.value = hv; pkgSel.value = pv;
+  q("#date").min = todayStr();
+  updateEstimate();
+}
+
+function updateEstimate() {
+  const h = PUB.halls.find(x => x.id === q("#hall").value);
+  const p = PUB.packages.find(x => x.id === q("#package").value);
+  q("#estimate").textContent = `Estimated price: ${money((h?.base_price || 0) + (p?.price || 0))}`;
+}
+
+async function checkAvailability() {
+  const hall = q("#hall").value, date = q("#date").value, note = q("#availNote");
+  if (!hall || !date || !PUB.tenant) { note.textContent = ""; return; }
+  const { data, error } = await sb.rpc("get_hall_availability", {
+    p_tenant_id: PUB.tenant.id, p_hall_id: hall,
+    p_from: dayStart(date), p_to: dayStart(nextDay(date))
+  });
+  if (error) { note.textContent = friendly(error); return; }
+  const free = !(data && data.length);
+  note.textContent = free ? "✅ Is din yeh hall available hai." : "❌ Is din yeh hall booked ya request mein hai.";
+  note.style.color = free ? "var(--ok)" : "var(--danger)";
+}
+
+/* ----- Customer account ----- */
+async function renderCustomerBox() {
+  const { data: { session } } = await sb.auth.getSession();
+  const box = q("#custBox");
+  if (session) {
+    box.innerHTML = `Login: <strong>${esc(session.user.email)}</strong>
+      <button class="btn btn-sm btn-ghost" id="custOut" style="margin-left:8px">Logout</button>`;
+    q("#custOut").onclick = async () => { await sb.auth.signOut(); renderCustomerBox(); };
+  } else {
+    box.innerHTML = `<form id="custForm" class="auth-inline">
+        <input name="name" placeholder="Naam (register ke liye)" />
+        <input name="email" type="email" placeholder="Email" required />
+        <input name="password" type="password" placeholder="Password (min 6)" required />
+        <button class="btn btn-sm btn-emerald" name="act" value="login" type="submit">Login</button>
+        <button class="btn btn-sm btn-gold" name="act" value="register" type="submit">Register</button>
+        <div class="form-msg" id="custMsg" style="grid-column:1/-1"></div>
+      </form>`;
+  }
+}
+
+q("#custBox").addEventListener("submit", async e => {
+  if (e.target.id !== "custForm") return;
+  e.preventDefault();
+  const fd = new FormData(e.target), msg = q("#custMsg");
+  msg.textContent = "";
+  const email = fd.get("email").trim(), password = fd.get("password");
+  if (password.length < 6) { msg.textContent = "Password kam az kam 6 huroof ka ho."; return; }
+  if (e.submitter.value === "login") {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) { msg.textContent = "Login nahi ho saka: " + error.message; return; }
+  } else {
+    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fd.get("name") || "" } } });
+    if (error) { msg.textContent = error.message; return; }
+    if (!data.session) { msg.textContent = "Email confirm karein, phir login karein."; return; }
+  }
+  renderCustomerBox();
+});
+
+function validatePublic() {
+  qa("[data-error]").forEach(x => x.textContent = "");
+  const v = id => q("#" + id).value.trim();
+  let bad = false;
+  const err = (f, m) => { q(`[data-error="${f}"]`).textContent = m; bad = true; };
+  if (v("name").length < 3) err("name", "Naam kam az kam 3 huroof ka ho.");
+  if (!/^(\+?92|0)3\d{2}-?\d{7}$/.test(v("mobile").replace(/\s/g, ""))) err("mobile", "Sahi mobile number likhein (e.g. 0300-1234567).");
+  if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) err("email", "Sahi email likhein.");
+  if (!v("hall")) err("hall", "Hall select karein.");
+  if (!v("eventType")) err("eventType", "Event type select karein.");
+  if (!v("date")) err("date", "Date select karein.");
+  else if (v("date") < todayStr()) err("date", "Past date select nahi ho sakti.");
+  if (!(Number(v("guests")) >= 1)) err("guests", "Mehman ki tadaad likhein.");
+  return !bad;
+}
+
+q("#bookingForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const st = q("#formStatus"), btn = q("#bookBtn");
+  st.className = "status";
+  if (!validatePublic()) {
+    st.textContent = "Baraye meharbani form ki ghaltiyan theek karein.";
+    st.classList.add("bad");
+    return;
+  }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    st.textContent = "Booking ke liye pehle upar apne account se Register ya Login karein.";
+    st.classList.add("bad");
+    return;
+  }
+  const v = id => q("#" + id).value.trim();
+  btn.disabled = true; btn.textContent = "Bheja ja raha hai...";
+  // Pricing, capacity, and double-booking checks all run in the database function.
+  const { data, error } = await sb.rpc("create_booking_request", {
+    p_tenant_id: PUB.tenant.id,
+    p_hall_id: v("hall"),
+    p_package_id: v("package") || null,
+    p_event_type: v("eventType"),
+    p_event_start: dayStart(v("date")),
+    p_event_end: dayStart(nextDay(v("date"))),
+    p_guest_count: Number(v("guests")),
+    p_full_name: v("name"),
+    p_mobile: v("mobile"),
+    p_email: v("email") || null,
+    p_requirements: v("requirements") || null
+  });
+  btn.disabled = false; btn.textContent = "Booking Request Bhejein";
+  if (error) {
+    st.textContent = friendly(error);
+    st.classList.add("bad");
+    checkAvailability();
+    return;
+  }
+  st.innerHTML = `✅ Aap ki booking request mil gayi hai.<br>Reference: <strong>${esc(data.booking_no)}</strong><br>Owner jald aap se rabta karega.`;
+  st.classList.add("ok");
+  q("#bookingForm").reset();
+  q("#availNote").textContent = "";
+  updateEstimate();
+});
+
+q("#hall").addEventListener("change", () => { updateEstimate(); checkAvailability(); });
+q("#date").addEventListener("change", checkAvailability);
+q("#package").addEventListener("change", updateEstimate);
+q("#navMenu").addEventListener("click", e => { if (e.target.tagName === "A") q("#navMenu").classList.remove("open"); });
+q("#menuBtn").addEventListener("click", () => q("#navMenu").classList.toggle("open"));
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-pkg-id]");
+  if (b) { q("#package").value = b.dataset.pkgId; updateEstimate(); location.hash = "#booking"; }
+});
+
+/* ===================== OWNER AUTH ===================== */
+// Returns true (owner), "not_owner", or false (no session).
+async function loadOwner() {
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return false;
+  const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!prof || prof.role !== "owner" || !prof.tenant_id) return "not_owner";
+  const { data: t, error } = await sb.from("tenants").select("*").eq("id", prof.tenant_id).single();
+  if (error) return "not_owner";
+  ADM.owner = prof;
+  ADM.email = user.email;
+  ADM.tenant = t;
+  const { data: sub } = await sb.from("subscriptions").select("ends_at")
+    .eq("tenant_id", prof.tenant_id).eq("status", "active")
+    .gt("ends_at", new Date().toISOString()).limit(1);
+  ADM.subActive = !!(sub && sub.length);
+  return true;
+}
+
+q("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target), err = q("#loginErr");
+  err.textContent = "";
+  q("#loginBtn").disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: fd.get("email").trim(), password: fd.get("password") });
+  q("#loginBtn").disabled = false;
+  if (error) { err.textContent = "Email ya password ghalat hai."; return; }
+  const r = await loadOwner();
+  if (r !== true) {
+    await sb.auth.signOut();
+    err.textContent = "Is account ko owner ki ijazat nahi hai.";
+    return;
+  }
+  location.hash = "#admin";
+  route();
+});
+
+q("#logoutBtn").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  location.hash = "";
+  route();
+});
+
+/* ===================== ADMIN DATA ===================== */
+async function loadAdminData() {
+  const tid = ADM.tenant.id;
+  const [h, p, b, e, ws] = await Promise.all([
+    sb.from("halls").select("*").eq("tenant_id", tid).order("name"),
+    sb.from("packages").select("*").eq("tenant_id", tid).order("name"),
+    sb.from("bookings").select("*, customers(id, full_name, mobile, email), payments(*)").eq("tenant_id", tid).order("event_start"),
+    sb.from("expenses").select("*").eq("tenant_id", tid).order("spent_on", { ascending: false }),
+    sb.from("website_settings").select("*").eq("tenant_id", tid).maybeSingle()
+  ]);
+  for (const r of [h, p, b, e, ws]) if (r.error) throw r.error;
+  ADM.halls = h.data;
+  ADM.packages = p.data;
+  ADM.bookings = b.data;
+  ADM.expenses = e.data;
+  ADM.websiteSettings = ws.data;
+}
+
+async function refresh() {
+  await loadAdminData();
+  renderAdmin();
+}
+
+async function route() {
+  const admin = location.hash === "#admin";
+  q("#site").classList.toggle("hidden", admin);
+  if (!admin) {
+    q("#adminWrap").classList.add("hidden");
+    q("#adminLogin").classList.add("hidden");
+    await loadPublic();
+    renderPublic();
+    renderCustomerBox();
+    if (location.hash.length > 1) {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 0);
+    }
+    return;
+  }
+  const r = await loadOwner();
+  if (r === true) {
+    q("#adminLogin").classList.add("hidden");
+    q("#adminWrap").classList.remove("hidden");
+    q("#sideName").textContent = ADM.tenant.business_name;
+    q("#ownerEmail").textContent = ADM.email;
+    q("#subWarn").innerHTML = (ADM.tenant.status !== "approved" || !ADM.subActive)
+      ? `<div class="warn-bar">⚠️ ${ADM.tenant.status !== "approved"
+          ? "Aap ka account abhi TGC ki approval ka muntazir hai."
+          : "Subscription active nahi hai. Website aur booking band ho sakti hain."}</div>`
+      : "";
+    try { await loadAdminData(); } catch (ex) { alert(friendly(ex)); }
+    renderAdmin();
+  } else {
+    if (r === "not_owner") await sb.auth.signOut();
+    q("#adminWrap").classList.add("hidden");
+    q("#adminLogin").classList.remove("hidden");
+  }
+}
+
+window.addEventListener("hashchange", route);
+
+/* ===================== ADMIN RENDERING ===================== */
+const SECTIONS = {
+  dashboard: "Dashboard", bookings: "Bookings", halls: "Halls", packages: "Packages",
+  customers: "Customers", payments: "Payments", expenses: "Expenses", reports: "Reports", settings: "Website Settings"
+};
+
+q("#adminNav").addEventListener("click", e => {
+  const b = e.target.closest("[data-section]");
+  if (!b) return;
+  section = b.dataset.section;
+  renderAdmin();
+});
+
+function renderAdmin() {
+  if (!ADM.tenant) return;
+  qa("#adminNav button").forEach(b => b.classList.toggle("active", b.dataset.section === section));
+  q("#adminTitle").textContent = SECTIONS[section];
+  const views = {
+    dashboard: viewDashboard, bookings: viewBookings, halls: viewHalls, packages: viewPackages,
+    customers: viewCustomers, payments: viewPayments, expenses: viewExpenses, reports: viewReports, settings: viewSettings
+  };
+  q("#adminContent").innerHTML = views[section]();
+}
+
+const stat = (label, value) => `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`;
+
+function lastMonths(n) {
+  const out = [], d = startOfMonth(new Date());
+  for (let i = n - 1; i >= 0; i--) {
+    const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
+    out.push({ key: `${m.getFullYear()}-${pad(m.getMonth() + 1)}`, label: m.toLocaleDateString("en-US", { month: "short", year: "2-digit" }) });
+  }
+  return out;
+}
+
+// Cash received in a month (refunds subtracted), by payment date.
+function incomeIn(monthKey) {
+  return ADM.bookings.reduce((s, b) => s + (b.payments || [])
+    .filter(p => p.received_on.startsWith(monthKey))
+    .reduce((t, p) => t + (p.kind === "refund" ? -Number(p.amount) : Number(p.amount)), 0), 0);
+}
+const expensesIn = monthKey => ADM.expenses.filter(x => x.spent_on.startsWith(monthKey)).reduce((s, x) => s + Number(x.amount), 0);
+
+/* ---------- Dashboard ---------- */
+function viewDashboard() {
+  const t = todayStr();
+  const cnt = s => ADM.bookings.filter(b => b.status === s).length;
+  const upcoming = ADM.bookings.filter(b => LIVE.includes(b.status) && dayOf(b.event_start) >= t).slice(0, 8);
+  const booked = ADM.bookings.filter(b => ["confirmed", "completed"].includes(b.status));
+  const income = booked.reduce((s, b) => s + Number(b.estimated_total), 0);
+  const received = booked.reduce((s, b) => s + paidOf(b), 0);
+  const monthly = lastMonths(6).map(m => ({ label: m.label, value: incomeIn(m.key) }));
+  const max = Math.max(1, ...monthly.map(m => m.value));
+
+  return `
+    <div class="stats">
+      ${stat("Total Bookings", ADM.bookings.length)}
+      ${stat("Upcoming Events", upcoming.length)}
+      ${stat("Pending", cnt("pending"))}
+      ${stat("Confirmed", cnt("confirmed"))}
+      ${stat("Cancelled / Rejected", cnt("cancelled") + cnt("rejected"))}
+      ${stat("Total Income", money(income))}
+      ${stat("Received", money(received))}
+      ${stat("Remaining", money(income - received))}
+    </div>
+    <div class="panel">
+      <h3>Monthly Revenue (last 6 months)</h3>
+      <div class="bars">${monthly.map(m => `
+        <div class="bar-col">
+          <div class="bar" style="height:${Math.round(m.value / max * 100)}%"><span>${m.value ? money(m.value) : ""}</span></div>
+          <small>${m.label}</small>
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="panel"><h3>Upcoming Events</h3>${bookingTable(upcoming, false)}</div>`;
+}
+
+/* ---------- Bookings ---------- */
+function bookingActions(b) {
+  const o = [];
+  if (b.status === "pending") {
+    o.push(`<button class="btn btn-sm btn-emerald" data-act="bk-status" data-to="confirmed" data-id="${b.id}">Confirm</button>`);
+    o.push(`<button class="btn btn-sm btn-danger" data-act="bk-status" data-to="rejected" data-id="${b.id}">Reject</button>`);
+  }
+  if (b.status === "confirmed") o.push(`<button class="btn btn-sm btn-ghost" data-act="bk-status" data-to="completed" data-id="${b.id}">Complete</button>`);
+  if (["confirmed", "completed"].includes(b.status) && balanceOf(b) > 0)
+    o.push(`<button class="btn btn-sm btn-gold" data-act="bk-pay" data-id="${b.id}">Payment</button>`);
+  if (LIVE.includes(b.status))
+    o.push(`<button class="btn btn-sm btn-danger" data-act="bk-status" data-to="cancelled" data-id="${b.id}">Cancel</button>`);
+  return o.join("");
+}
+
+function bookingTable(list, withActions = true) {
+  if (!list.length) return `<div class="empty">Koi booking nahi mili.</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>No.</th><th>Customer</th><th>Hall</th><th>Date</th><th>Guests</th><th>Total</th><th>Balance</th><th>Status</th>${withActions ? "<th>Actions</th>" : ""}</tr></thead>
+    <tbody>${list.map(b => `
+      <tr>
+        <td>${esc(b.booking_no)}</td>
+        <td>${esc(b.customers?.full_name)}<br><small class="muted">${esc(b.customers?.mobile)}</small></td>
+        <td>${esc(hallById(b.hall_id)?.name || "—")}</td>
+        <td>${dayOf(b.event_start)}</td>
+        <td>${b.guest_count}</td>
+        <td>${money(b.estimated_total)}</td>
+        <td>${money(balanceOf(b))}</td>
+        <td><span class="badge ${b.status}">${STATUS_LABEL[b.status]}</span></td>
+        ${withActions ? `<td><div class="actions">${bookingActions(b)}</div></td>` : ""}
+      </tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+function viewBookings() {
+  const list = ADM.bookings.filter(b => bkFilter === "all" || b.status === bkFilter);
+  return `
+    <div class="toolbar">
+      <select data-role="bk-filter">
+        <option value="all">Sab bookings</option>
+        ${Object.keys(STATUS_LABEL).map(s => `<option value="${s}" ${bkFilter === s ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}
+      </select>
+      <button class="btn btn-emerald btn-sm" data-act="bk-new">+ Nayi Booking (Walk-in)</button>
+    </div>
+    <div class="panel">${bookingTable(list)}</div>
+    <div class="panel"><h3>Booking Calendar</h3>${calendarHtml()}
+      <div class="legend"><span>🟡 Pending</span><span>🟢 Confirmed</span><span>🔵 Completed</span></div>
+    </div>`;
+}
+
+function calendarHtml() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  let cells = "";
+  for (let i = 0; i < first; i++) cells += `<div class="cal-cell empty"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const list = ADM.bookings.filter(b => dayOf(b.event_start) === ds && (LIVE.includes(b.status) || b.status === "completed"));
+    cells += `<div class="cal-cell ${list.length ? "has" : ""}"><span>${d}</span>
+      ${list.map(b => `<small class="dot ${b.status}">${esc(hallById(b.hall_id)?.name || "")}</small>`).join("")}</div>`;
+  }
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(w => `<div class="cal-wd">${w}</div>`).join("");
+  return `
+    <div class="cal-head">
+      <button class="btn btn-sm btn-ghost" data-act="cal-prev">‹</button>
+      <strong>${calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
+      <button class="btn btn-sm btn-ghost" data-act="cal-next">›</button>
+    </div>
+    <div class="cal-grid">${wd}${cells}</div>`;
+}
+
+async function setBookingStatus(id, to) {
+  if ((to === "cancelled" || to === "rejected") && !confirm(`Is booking ko ${STATUS_LABEL[to]} karna chahte hain?`)) return;
+  // Database trigger rejects invalid transitions; its message is shown here.
+  const { error } = await sb.from("bookings").update({ status: to }).eq("id", id);
+  if (error) return alert(friendly(error));
+  await refresh();
+}
+
+function openBookingForm() {
+  const hallOpts = ADM.halls.map(h => `<option value="${h.id}">${esc(h.name)} (cap. ${h.guest_capacity})</option>`).join("");
+  const pkgOpts = `<option value="">Koi package nahi</option>` + ADM.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
+  const evOpts = Object.keys(EVENT_LABEL).map(k => `<option value="${k}">${EVENT_LABEL[k]}</option>`).join("");
+  openModal("Nayi Booking (Walk-in)", `
+    <div class="grid2">
+      <div class="field"><label>Customer Name</label><input name="name" required /></div>
+      <div class="field"><label>Mobile</label><input name="mobile" required /></div>
+      <div class="field"><label>Event Type</label><select name="eventType">${evOpts}</select></div>
+      <div class="field"><label>Hall</label><select name="hallId">${hallOpts}</select></div>
+      <div class="field"><label>Date</label><input name="date" type="date" min="${todayStr()}" required /></div>
+      <div class="field"><label>Guests</label><input name="guests" type="number" min="1" required /></div>
+      <div class="field"><label>Package</label><select name="pkgId">${pkgOpts}</select></div>
+    </div>
+    <div class="field"><label>Requirements</label><input name="requirements" /></div>`,
+    async fd => {
+      const name = fd.get("name").trim(), mobile = fd.get("mobile").trim(), date = fd.get("date");
+      const hall = hallById(fd.get("hallId")), pkg = pkgById(fd.get("pkgId")) || null;
+      const guests = Number(fd.get("guests"));
+      if (name.length < 2 || !mobile || !date) return "Naam, mobile aur date zaroori hain.";
+      if (date < todayStr()) return "Past date select nahi ho sakti.";
+      if (!hall) return "Hall select karein.";
+      if (guests < 1 || guests > hall.guest_capacity) return `Guests 1 se ${hall.guest_capacity} ke beech hon.`;
+
+      const avail = await sb.rpc("get_hall_availability", {
+        p_tenant_id: ADM.tenant.id, p_hall_id: hall.id, p_from: dayStart(date), p_to: dayStart(nextDay(date))
+      });
+      if (avail.error) return friendly(avail.error);
+      if (avail.data.length) return "Is date par hall pehle se booked hai.";
+
+      // Reuse existing customer with same mobile, otherwise create one.
+      let { data: cust } = await sb.from("customers").select("id")
+        .eq("tenant_id", ADM.tenant.id).eq("mobile", mobile).limit(1).maybeSingle();
+      if (!cust) {
+        const r = await sb.from("customers").insert({ tenant_id: ADM.tenant.id, full_name: name, mobile }).select("id").single();
+        if (r.error) return friendly(r.error);
+        cust = r.data;
+      }
+      const { error } = await sb.from("bookings").insert({
+        tenant_id: ADM.tenant.id, customer_id: cust.id, hall_id: hall.id,
+        package_id: pkg ? pkg.id : null, event_type: fd.get("eventType"),
+        event_start: dayStart(date), event_end: dayStart(nextDay(date)),
+        guest_count: guests, status: "confirmed",
+        estimated_total: Number(hall.base_price) + (pkg ? Number(pkg.price) : 0),
+        special_requirements: fd.get("requirements") || null
+      });
+      if (error) return friendly(error);
+      await refresh();
+      return null;
+    });
+}
+
+function openPayment(id) {
+  const b = ADM.bookings.find(x => x.id === id);
+  if (!b) return;
+  const bal = balanceOf(b), paid = paidOf(b);
+  openModal(`Payment · ${b.booking_no}`, `
+    <p class="muted" style="margin-bottom:14px">Total ${money(b.estimated_total)} · Received ${money(paid)} · Remaining <strong>${money(bal)}</strong></p>
+    <div class="grid2">
+      <div class="field"><label>Kind</label>
+        <select name="kind"><option value="advance">Advance</option><option value="partial">Partial</option><option value="final">Final</option><option value="refund">Refund</option></select></div>
+      <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" required /></div>
+      <div class="field"><label>Method</label>
+        <select name="method">${Object.keys(METHOD_LABEL).map(k => `<option value="${k}">${METHOD_LABEL[k]}</option>`).join("")}</select></div>
+      <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
+    </div>
+    <div class="field"><label>Reference / Note</label><input name="notes" /></div>`,
+    async fd => {
+      const amount = Number(fd.get("amount")), kind = fd.get("kind");
+      if (!(amount > 0)) return "Amount 0 se zyada honi chahiye.";
+      if (kind === "refund" && amount > paid) return `Refund ${money(paid)} se zyada nahi ho sakta.`;
+      if (kind !== "refund" && amount > bal) return `Amount remaining balance (${money(bal)}) se zyada hai.`;
+      const { error } = await sb.from("payments").insert({
+        tenant_id: ADM.tenant.id, booking_id: b.id, kind, amount,
+        method: fd.get("method"), received_on: fd.get("date") || todayStr(), notes: fd.get("notes") || null
+      });
+      if (error) return friendly(error);
+      await refresh();
+      return null;
+    });
+}
+
+/* ---------- Halls ---------- */
+function viewHalls() {
+  return `
+    <div class="toolbar"><button class="btn btn-emerald btn-sm" data-act="hall-new">+ Naya Hall</button></div>
+    <div class="panel"><div class="table-wrap"><table>
+      <thead><tr><th>Image</th><th>Name</th><th>Capacity</th><th>Size</th><th>Price</th><th>Website</th><th>Actions</th></tr></thead>
+      <tbody>${ADM.halls.length ? ADM.halls.map(h => `
+        <tr>
+          <td>${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" />` : "—"}</td>
+          <td>${esc(h.name)}</td><td>${h.guest_capacity}</td><td>${h.size_sqft ? h.size_sqft + " sq ft" : "—"}</td>
+          <td>${money(h.base_price)}</td>
+          <td>${h.is_published ? `<span class="badge confirmed">Published</span>` : `<span class="badge pending">Hidden</span>`}</td>
+          <td><div class="actions">
+            <button class="btn btn-sm btn-ghost" data-act="hall-edit" data-id="${h.id}">Edit</button>
+            <button class="btn btn-sm btn-danger" data-act="hall-del" data-id="${h.id}">Delete</button>
+          </div></td>
+        </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi hall nahi.</td></tr>`}
+      </tbody></table></div></div>`;
+}
+
+function hallForm(h = {}) {
+  return `
+    <div class="grid2">
+      <div class="field"><label>Hall Name</label><input name="name" value="${esc(h.name || "")}" required /></div>
+      <div class="field"><label>Guest Capacity</label><input name="capacity" type="number" min="1" value="${h.guest_capacity || ""}" required /></div>
+      <div class="field"><label>Size (sq ft)</label><input name="size" type="number" min="1" value="${h.size_sqft || ""}" /></div>
+      <div class="field"><label>Base Price (PKR)</label><input name="price" type="number" min="0" value="${h.base_price ?? ""}" required /></div>
+      <div class="field"><label>Photo (JPG/PNG/WEBP, max 5 MB)</label><input name="image" type="file" accept="image/*" /></div>
+      <div class="field"><label>Website par dikhayen?</label>
+        <select name="published"><option value="yes" ${h.is_published !== false ? "selected" : ""}>Haan</option><option value="no" ${h.is_published === false ? "selected" : ""}>Nahi</option></select></div>
+    </div>
+    <div class="field"><label>Facilities (comma se alag karein)</label><input name="facilities" value="${esc((h.facilities || []).join(", "))}" /></div>`;
+}
+
+function openHall(id) {
+  const h = id ? hallById(id) : null;
+  openModal(h ? "Hall Edit Karein" : "Naya Hall", hallForm(h || {}), async fd => {
+    const name = fd.get("name").trim(), capacity = Number(fd.get("capacity")), price = Number(fd.get("price"));
+    if (name.length < 2) return "Hall ka naam likhein.";
+    if (!(capacity > 0)) return "Capacity 1 se zyada honi chahiye.";
+    if (!(price >= 0)) return "Price sahi likhein.";
+
+    let paths = h ? h.image_paths || [] : [];
+    const file = fd.get("image");
+    if (file && file.size > 0) {
+      try { paths = [await uploadImage(file)]; } catch (ex) { return ex.message; }
+    }
+    const row = {
+      tenant_id: ADM.tenant.id, name, guest_capacity: capacity, base_price: price,
+      size_sqft: Number(fd.get("size")) || null,
+      facilities: (fd.get("facilities") || "").split(",").map(s => s.trim()).filter(Boolean),
+      is_published: fd.get("published") === "yes", image_paths: paths
+    };
+    const res = h ? await sb.from("halls").update(row).eq("id", h.id) : await sb.from("halls").insert(row);
+    if (res.error) return friendly(res.error);
+    await refresh();
+    return null;
+  });
+}
+
+async function uploadImage(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (!["jpg", "jpeg", "png", "webp"].includes(ext)) throw new Error("Sirf JPG, PNG ya WEBP image upload karein.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Image 5 MB se chhoti honi chahiye.");
+  // Path must start with the tenant id; the storage policy checks it.
+  const path = `${ADM.tenant.id}/halls/${crypto.randomUUID()}.${ext}`;
+  const { error } = await sb.storage.from("tenant-media").upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error(friendly(error));
+  return path;
+}
+
+async function deleteHall(id) {
+  if (!confirm("Is hall ko delete karna chahte hain?")) return;
+  const { error } = await sb.from("halls").delete().eq("id", id);
+  if (error) return alert(friendly(error) + " Ya hall ko 'Hidden' kar dein.");
+  await refresh();
+}
+
+/* ---------- Packages ---------- */
+function viewPackages() {
+  return `
+    <div class="toolbar"><button class="btn btn-emerald btn-sm" data-act="pkg-new">+ Naya Package</button></div>
+    <div class="panel"><div class="table-wrap"><table>
+      <thead><tr><th>Name</th><th>Event</th><th>Price</th><th>Menu</th><th>Decoration</th><th>Website</th><th>Actions</th></tr></thead>
+      <tbody>${ADM.packages.length ? ADM.packages.map(p => `
+        <tr>
+          <td>${esc(p.name)}</td><td>${EVENT_LABEL[p.event_type] || "—"}</td><td>${money(p.price)}</td>
+          <td>${esc(p.menu_details || "—")}</td><td>${esc(p.decoration || "—")}</td>
+          <td>${p.is_published ? `<span class="badge confirmed">Published</span>` : `<span class="badge pending">Hidden</span>`}</td>
+          <td><div class="actions">
+            <button class="btn btn-sm btn-ghost" data-act="pkg-edit" data-id="${p.id}">Edit</button>
+            <button class="btn btn-sm btn-danger" data-act="pkg-del" data-id="${p.id}">Delete</button>
+          </div></td>
+        </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi package nahi.</td></tr>`}
+      </tbody></table></div></div>`;
+}
+
+function packageForm(p = {}) {
+  const ev = Object.keys(EVENT_LABEL).map(k => `<option value="${k}" ${p.event_type === k ? "selected" : ""}>${EVENT_LABEL[k]}</option>`).join("");
+  return `
+    <div class="grid2">
+      <div class="field"><label>Package Name</label><input name="name" value="${esc(p.name || "")}" required /></div>
+      <div class="field"><label>Event Type</label><select name="eventType">${ev}</select></div>
+      <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="0" value="${p.price ?? ""}" required /></div>
+      <div class="field"><label>Website par dikhayen?</label>
+        <select name="published"><option value="yes" ${p.is_published !== false ? "selected" : ""}>Haan</option><option value="no" ${p.is_published === false ? "selected" : ""}>Nahi</option></select></div>
+      <div class="field"><label>Menu Details</label><input name="menu" value="${esc(p.menu_details || "")}" /></div>
+      <div class="field"><label>Decoration</label><input name="decoration" value="${esc(p.decoration || "")}" /></div>
+      <div class="field"><label>Stage Setup</label><input name="stage" value="${esc(p.stage_setup || "")}" /></div>
+      <div class="field"><label>Seating Arrangement</label><input name="seating" value="${esc(p.seating_arrangement || "")}" /></div>
+    </div>`;
+}
+
+function openPackage(id) {
+  const p = id ? pkgById(id) : null;
+  openModal(p ? "Package Edit Karein" : "Naya Package", packageForm(p || {}), async fd => {
+    const name = fd.get("name").trim(), price = Number(fd.get("price"));
+    if (name.length < 2) return "Package ka naam likhein.";
+    if (!(price >= 0)) return "Price sahi likhein.";
+    const row = {
+      tenant_id: ADM.tenant.id, name, price,
+      event_type: fd.get("eventType"),
+      is_published: fd.get("published") === "yes",
+      menu_details: fd.get("menu") || null, decoration: fd.get("decoration") || null,
+      stage_setup: fd.get("stage") || null, seating_arrangement: fd.get("seating") || null
+    };
+    const res = p ? await sb.from("packages").update(row).eq("id", p.id) : await sb.from("packages").insert(row);
+    if (res.error) return friendly(res.error);
+    await refresh();
+    return null;
+  });
+}
+
+async function deletePackage(id) {
+  if (!confirm("Is package ko delete karna chahte hain? Purani bookings mein yeh 'None' ho jayega.")) return;
+  const { error } = await sb.from("packages").delete().eq("id", id);
+  if (error) return alert(friendly(error));
+  await refresh();
+}
+
+/* ---------- Customers ---------- */
+function viewCustomers() {
+  const map = {};
+  ADM.bookings.forEach(b => {
+    const c = b.customers;
+    if (!c) return;
+    if (!map[c.id]) map[c.id] = { name: c.full_name, mobile: c.mobile, count: 0, spent: 0, balance: 0 };
+    const row = map[c.id];
+    row.count++;
+    if (!["rejected", "cancelled"].includes(b.status)) {
+      row.spent += Number(b.estimated_total);
+      row.balance += balanceOf(b);
+    }
+  });
+  const list = Object.values(map);
+  return `<div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Mobile</th><th>Bookings</th><th>Total</th><th>Balance Due</th></tr></thead>
+    <tbody>${list.length ? list.map(c => `
+      <tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.spent)}</td><td>${money(c.balance)}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="empty">Koi customer nahi.</td></tr>`}
+    </tbody></table></div></div>`;
+}
+
+/* ---------- Payments ---------- */
+function viewPayments() {
+  const rows = [];
+  ADM.bookings.forEach(b => (b.payments || []).forEach(p => rows.push({ b, p })));
+  rows.sort((a, c) => c.p.received_on.localeCompare(a.p.received_on));
+  const due = ADM.bookings.filter(b => ["confirmed", "completed"].includes(b.status) && balanceOf(b) > 0);
+  return `
+    <div class="panel"><h3>Pending Payments</h3><div class="table-wrap"><table>
+      <thead><tr><th>Booking</th><th>Customer</th><th>Date</th><th>Total</th><th>Remaining</th><th></th></tr></thead>
+      <tbody>${due.length ? due.map(b => `
+        <tr><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td><td>${dayOf(b.event_start)}</td>
+          <td>${money(b.estimated_total)}</td><td><strong>${money(balanceOf(b))}</strong></td>
+          <td><button class="btn btn-sm btn-gold" data-act="bk-pay" data-id="${b.id}">Record Payment</button></td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Koi pending payment nahi.</td></tr>`}
+      </tbody></table></div></div>
+    <div class="panel"><h3>Payment History</h3><div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Booking</th><th>Customer</th><th>Kind</th><th>Method</th><th>Amount</th><th>Note</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map(({ b, p }) => `
+        <tr><td>${p.received_on}</td><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td>
+          <td>${p.kind}</td><td>${METHOD_LABEL[p.method] || p.method}</td>
+          <td>${p.kind === "refund" ? "−" : ""}${money(p.amount)}</td><td>${esc(p.notes)}</td>
+          <td><button class="btn btn-sm btn-danger" data-act="pay-del" data-id="${p.id}">Delete</button></td></tr>`).join("")
+        : `<tr><td colspan="8" class="empty">Koi payment record nahi.</td></tr>`}
+      </tbody></table></div></div>`;
+}
+
+async function deletePayment(id) {
+  if (!confirm("Yeh payment record delete karna chahte hain?")) return;
+  const { error } = await sb.from("payments").delete().eq("id", id);
+  if (error) return alert(friendly(error));
+  await refresh();
+}
+
+/* ---------- Expenses ---------- */
+function viewExpenses() {
+  const total = ADM.expenses.reduce((s, x) => s + Number(x.amount), 0);
+  return `
+    <div class="panel"><h3>Naya Expense</h3>
+      <form class="inline-form" data-form="expense">
+        <div class="field"><label>Category</label><input name="category" required placeholder="Electricity, Decor..." /></div>
+        <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" required /></div>
+        <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
+        <div class="field"><label>Note</label><input name="note" /></div>
+        <div class="field"><button class="btn btn-emerald btn-sm" type="submit">Add Expense</button></div>
+      </form>
+    </div>
+    <div class="panel"><h3>Expense Records <span class="muted">(Total: ${money(total)})</span></h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
+        <tbody>${ADM.expenses.length ? ADM.expenses.map(x => `
+          <tr><td>${x.spent_on}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.description)}</td>
+            <td><button class="btn btn-sm btn-danger" data-act="exp-del" data-id="${x.id}">Delete</button></td></tr>`).join("")
+          : `<tr><td colspan="5" class="empty">Koi expense nahi.</td></tr>`}
+        </tbody></table></div></div>`;
+}
+
+async function deleteExpense(id) {
+  if (!confirm("Yeh expense delete karna chahte hain?")) return;
+  const { error } = await sb.from("expenses").delete().eq("id", id);
+  if (error) return alert(friendly(error));
+  await refresh();
+}
+
+/* ---------- Reports ---------- */
+function viewReports() {
+  const yNow = new Date().getFullYear();
+  const years = [yNow - 2, yNow - 1, yNow, yNow + 1];
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const key = `${reportYear}-${pad(i + 1)}`;
+    const income = incomeIn(key), exp = expensesIn(key);
+    return { label: new Date(reportYear, i, 1).toLocaleDateString("en-US", { month: "short" }), income, exp, net: income - exp };
+  });
+  const totals = months.reduce((t, m) => ({ income: t.income + m.income, exp: t.exp + m.exp, net: t.net + m.net }), { income: 0, exp: 0, net: 0 });
+  const max = Math.max(1, ...months.map(m => m.income));
+  const cnt = s => ADM.bookings.filter(b => b.status === s).length;
+  return `
+    <div class="toolbar">
+      <select data-role="report-year">${years.map(y => `<option value="${y}" ${y === reportYear ? "selected" : ""}>${y}</option>`).join("")}</select>
+    </div>
+    <div class="stats">
+      ${stat("Income (received)", money(totals.income))}
+      ${stat("Expenses", money(totals.exp))}
+      ${stat("Net Profit / Loss", money(totals.net))}
+      ${stat("Completed Bookings", cnt("completed"))}
+    </div>
+    <div class="panel"><h3>Monthly Income</h3>
+      <div class="bars">${months.map(m => `
+        <div class="bar-col"><div class="bar" style="height:${Math.round(m.income / max * 100)}%"><span>${m.income ? money(m.income) : ""}</span></div><small>${m.label}</small></div>`).join("")}
+      </div></div>
+    <div class="panel"><h3>Profit &amp; Loss — ${reportYear}</h3><div class="table-wrap"><table>
+      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
+      <tbody>
+        ${months.map(m => `<tr><td>${m.label}</td><td>${money(m.income)}</td><td>${money(m.exp)}</td>
+          <td style="color:${m.net < 0 ? "var(--danger)" : "var(--ok)"}">${money(m.net)}</td></tr>`).join("")}
+        <tr style="font-weight:700;background:#faf7ee"><td>Total</td><td>${money(totals.income)}</td><td>${money(totals.exp)}</td><td>${money(totals.net)}</td></tr>
+      </tbody></table></div></div>
+    <div class="panel"><h3>Booking Status Summary</h3><div class="table-wrap"><table>
+      <thead><tr><th>Status</th><th>Count</th></tr></thead>
+      <tbody>${Object.keys(STATUS_LABEL).map(s => `<tr><td><span class="badge ${s}">${STATUS_LABEL[s]}</span></td><td>${cnt(s)}</td></tr>`).join("")}</tbody>
+    </table></div></div>`;
+}
+
+/* ---------- Website Settings ---------- */
+function viewSettings() {
+  const t = ADM.tenant;
+  const ws = ADM.websiteSettings || {};
+  return `
+    <div class="panel"><h3>Business Information</h3>
+      <form data-form="settings">
+        <div class="grid2">
+          <div class="field"><label>Business Name</label><input name="business_name" value="${esc(t.business_name)}" required /></div>
+          <div class="field"><label>Tagline</label><input name="tagline" value="${esc(t.tagline)}" /></div>
+          <div class="field"><label>Phone</label><input name="phone" value="${esc(t.phone)}" /></div>
+          <div class="field"><label>WhatsApp</label><input name="whatsapp" value="${esc(t.whatsapp)}" /></div>
+          <div class="field"><label>Email</label><input name="email" value="${esc(t.email)}" /></div>
+          <div class="field"><label>Google Maps Link (https://)</label><input name="google_maps_url" value="${esc(t.google_maps_url)}" /></div>
+        </div>
+        <div class="field"><label>Address</label><input name="address" value="${esc(t.address)}" /></div>
+        <h3 style="margin:14px 0;color:var(--emerald)">Home Page Text</h3>
+        <div class="field"><label>Hero Title</label><input name="hero_title" value="${esc(ws.hero_title)}" /></div>
+        <div class="field"><label>Hero Subtitle</label><input name="hero_subtitle" value="${esc(ws.hero_subtitle)}" /></div>
+        <button class="btn btn-emerald btn-sm" type="submit" style="width:auto">Save Settings</button>
+      </form>
+    </div>`;
+}
+
+/* ===================== MODAL ===================== */
+function openModal(title, bodyHtml, onSave) {
+  q("#modalTitle").textContent = title;
+  q("#modalBody").innerHTML = `
+    <form id="mForm">
+      ${bodyHtml}
+      <div class="form-msg" id="mMsg"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="mCancel">Cancel</button>
+        <button type="submit" class="btn btn-emerald" id="mSave">Save</button>
+      </div>
+    </form>`;
+  modalSave = onSave;
+  q("#modal").classList.remove("hidden");
+  q("#mCancel").onclick = closeModal;
+  q("#mForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    q("#mSave").disabled = true;
+    let err;
+    try { err = await modalSave(new FormData(e.target)); }
+    catch (ex) { err = friendly(ex); }
+    q("#mSave").disabled = false;
+    if (err) q("#mMsg").textContent = err;
+    else closeModal();
+  });
+}
+function closeModal() { q("#modal").classList.add("hidden"); modalSave = null; }
+q("#modalClose").addEventListener("click", closeModal);
+q("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+
+/* ===================== ADMIN EVENTS ===================== */
+q("#adminContent").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const { act, id } = b.dataset;
+  const handlers = {
+    "bk-status": () => setBookingStatus(id, b.dataset.to),
+    "bk-pay": () => openPayment(id),
+    "bk-new": () => openBookingForm(),
+    "cal-prev": () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderAdmin(); },
+    "cal-next": () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderAdmin(); },
+    "hall-new": () => openHall(null),
+    "hall-edit": () => openHall(id),
+    "hall-del": () => deleteHall(id),
+    "pkg-new": () => openPackage(null),
+    "pkg-edit": () => openPackage(id),
+    "pkg-del": () => deletePackage(id),
+    "pay-del": () => deletePayment(id),
+    "exp-del": () => deleteExpense(id)
+  };
+  await handlers[act]?.();
+});
+
+q("#adminContent").addEventListener("change", e => {
+  if (e.target.dataset.role === "bk-filter") { bkFilter = e.target.value; renderAdmin(); }
+  if (e.target.dataset.role === "report-year") { reportYear = Number(e.target.value); renderAdmin(); }
+});
+
+q("#adminContent").addEventListener("submit", async e => {
+  if (!e.target.dataset.form) return;
+  e.preventDefault();
+  const fd = new FormData(e.target);
+
+  if (e.target.dataset.form === "expense") {
+    const amount = Number(fd.get("amount"));
+    if (!(amount > 0)) return alert("Amount sahi likhein.");
+    const { error } = await sb.from("expenses").insert({
+      tenant_id: ADM.tenant.id, category: fd.get("category").trim(), amount,
+      spent_on: fd.get("date") || todayStr(), description: fd.get("note") || null
+    });
+    if (error) return alert(friendly(error));
+    await refresh();
+  }
+
+  if (e.target.dataset.form === "settings") {
+    const name = fd.get("business_name").trim();
+    if (name.length < 2) return alert("Business name likhein.");
+    const map = (fd.get("google_maps_url") || "").trim();
+    if (map && !/^https:\/\//.test(map)) return alert("Google Maps link https:// se shuru hona chahiye.");
+
+    const t = await sb.from("tenants").update({
+      business_name: name,
+      tagline: fd.get("tagline").trim() || null,
+      phone: fd.get("phone").trim() || null,
+      whatsapp: fd.get("whatsapp").trim() || null,
+      email: fd.get("email").trim() || null,
+      address: fd.get("address").trim() || null,
+      google_maps_url: map || null
+    }).eq("id", ADM.tenant.id);
+    if (t.error) return alert(friendly(t.error));
+
+    const ws = await sb.from("website_settings").upsert({
+      tenant_id: ADM.tenant.id,
+      hero_title: fd.get("hero_title").trim() || null,
+      hero_subtitle: fd.get("hero_subtitle").trim() || null
+    });
+    if (ws.error) return alert(friendly(ws.error));
+
+    const { data: t2 } = await sb.from("tenants").select("*").eq("id", ADM.tenant.id).single();
+    ADM.tenant = t2;
+    await loadAdminData();
+    renderAdmin();
+    alert("Settings save ho gayi hain.");
+  }
+});
+
+/* ===================== INIT ===================== */
+route();
+</script>
+</body>
+</html>
