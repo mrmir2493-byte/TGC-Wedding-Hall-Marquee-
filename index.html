@@ -67,7 +67,7 @@ button,input,select,textarea{font-family:inherit}
    BUTTONS
    ===================================================================== */
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;border-radius:999px;font-weight:600;font-size:.95rem;border:none;cursor:pointer;text-decoration:none;transition:transform .35s var(--spring),box-shadow .35s var(--ease),background .3s,color .3s;overflow:hidden;white-space:nowrap}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
 .btn:hover::after{transform:translateX(120%)}
 .btn:hover{transform:translateY(-3px);box-shadow:var(--sh)}
 .btn:active{transform:translateY(0) scale(.98)}
@@ -144,19 +144,28 @@ section{position:relative;padding:110px 22px}
 .sec-alt{background:#fff}
 
 /* =====================================================================
-   HALL CARDS
+   HALL CARDS (multi photo slider)
    ===================================================================== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:30px}
 .hall{position:relative;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-sm);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
 .hall:hover{transform:translateY(-10px);box-shadow:var(--sh-lg)}
 .hall .media{position:relative;height:240px;overflow:hidden}
-.hall .media img,.hall .ph{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
-.hall:hover .media img{transform:scale(1.1)}
+.hall .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s var(--ease),transform 1.2s var(--ease)}
+.hall .media img.on{opacity:1}
+.hall:hover .media img.on{transform:scale(1.08)}
 .ph{display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#e7efe9,#f5ecd0)}
-.hall .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,42,33,.55));opacity:.7;transition:opacity .6s}
+.hall .media .ph{position:absolute;inset:0}
+.hall .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,42,33,.55));opacity:.7;transition:opacity .6s;pointer-events:none}
 .hall:hover .media::after{opacity:1}
 .price-badge{position:absolute;left:16px;bottom:16px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--em);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.92rem;box-shadow:var(--sh-sm);transition:transform .5s var(--spring)}
 .hall:hover .price-badge{transform:translateY(-4px)}
+.slide-btn{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--em);font-size:1.4rem;line-height:1;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .3s var(--spring),background .3s}
+.slide-btn:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+.slide-btn.prev{left:12px}
+.slide-btn.next{right:12px}
+.dots{position:absolute;top:12px;right:14px;z-index:3;display:flex;gap:5px}
+.dots i{display:block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s,transform .3s}
+.dots i.on{background:var(--gold-l);transform:scale(1.3)}
 .hall .body{padding:24px}
 .hall h3{font-size:1.35rem;color:var(--em);margin-bottom:6px}
 .hall .meta{color:var(--mute);font-size:.92rem;display:flex;gap:14px;flex-wrap:wrap}
@@ -207,6 +216,7 @@ section{position:relative;padding:110px 22px}
 .field{display:flex;flex-direction:column;margin-bottom:18px;position:relative}
 .field label{font-size:.82rem;font-weight:600;color:var(--em);margin-bottom:7px;letter-spacing:.02em}
 .field input,.field select,.field textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:.95rem;background:#fcfbf7;color:var(--ink);transition:border-color .3s,box-shadow .3s,background .3s,transform .3s var(--ease)}
+.field input[type=file]{padding:11px 14px;background:#fff;cursor:pointer}
 .field input:hover,.field select:hover,.field textarea:hover{border-color:#d9cfb0}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
 .field textarea{min-height:90px;resize:vertical}
@@ -317,6 +327,13 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
 .badge.published{background:#e3f3e8;color:var(--ok)}
 .badge.hidden{background:#f1efe8;color:var(--mute)}
 
+/* photo picker in hall form */
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.thumb-pick{width:104px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;font-size:.78rem;text-align:center}
+.thumb-pick img{width:100%;height:68px;object-fit:cover}
+.thumb-pick span{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;color:var(--bad);cursor:pointer;font-weight:500}
+.thumb-pick input{accent-color:var(--bad)}
+
 /* charts */
 .bars{display:flex;align-items:flex-end;gap:16px;height:240px;padding-top:30px;border-bottom:1px solid var(--line)}
 .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
@@ -400,6 +417,7 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
   .cal-cell{min-height:58px}
   .cal-cell .dot{display:none}
   .hero-cta .btn{width:100%}
+  .slide-btn{width:32px;height:32px;font-size:1.1rem}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -610,10 +628,11 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
 /* =====================================================================
    CONFIG: sirf yahan changes karein
    ===================================================================== */
-const SUPABASE_URL = "https://bxruyeimezlllvksksbw.supabase.co"; // <-- Project URL yahan dalein
+const SUPABASE_URL = "https://bxruyeimezlllvksksbw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_1yqx2O_mpDy9ajKT94N8Xw_GI1PoE7_";
-const DEFAULT_TENANT = "royal"; // GitHub Pages / localhost par yahi business dikhegi
+const DEFAULT_TENANT = "royal";
 const TZ = "+05:00";
+const MAX_HALL_PHOTOS = 10;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -677,7 +696,6 @@ const io = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.12 });
 
-// Elements scroll par dikhte hain. 1.5 second baad sab zaroor dikhenge (fallback).
 function observeReveal(root = document) {
   const els = qa(".reveal:not(.in)", root);
   if (REDUCED || !("IntersectionObserver" in window)) return els.forEach(el => el.classList.add("in"));
@@ -750,7 +768,6 @@ function shakeEl(el) {
 })();
 
 /* ===================== TENANT RESOLUTION ===================== */
-// ?t=royal (localhost/GitHub Pages) ya royal.tgcplatform.com (custom domain)
 function tenantSlug() {
   const t = new URLSearchParams(location.search).get("t");
   if (t) return t.toLowerCase();
@@ -797,18 +814,26 @@ function renderPublic() {
   q("#cWa").textContent = t.whatsapp || "—";
   q("#cAddr").textContent = t.address || "—";
 
-  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map((h, i) => `
+  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map((h, i) => {
+    const imgs = (h.image_paths || []).map(p => imageUrl(p));
+    const n = imgs.length;
+    return `
     <article class="hall reveal" style="--d:${(i % 3) * 0.1}s">
       <div class="media">
-        ${h.image_paths?.[0] ? `<img src="${esc(imageUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div class="ph">🏛️</div>`}
-        <span class="price-badge">From ${money(h.base_price)}</span>
+        ${n ? imgs.map((src, j) => `<img class="${j === 0 ? "on" : ""}" src="${esc(src)}" alt="${esc(h.name)}" loading="lazy" />`).join("") : `<div class="ph">🏛️</div>`}
+        ${n > 1 ? `
+          <button class="slide-btn prev" data-slide="-1" aria-label="Pichli photo">‹</button>
+          <button class="slide-btn next" data-slide="1" aria-label="Agli photo">›</button>
+          <span class="dots">${imgs.map((_, j) => `<i class="${j === 0 ? "on" : ""}"></i>`).join("")}</span>` : ""}
+        <span class="price-badge">${money(h.base_price)} / head</span>
       </div>
       <div class="body">
         <h3>${esc(h.name)}</h3>
-        <div class="meta"><span>👥 ${h.guest_capacity} mehman</span>${h.size_sqft ? `<span>📐 ${h.size_sqft} sq ft</span>` : ""}</div>
+        <div class="meta"><span>👥 ${h.guest_capacity} guest tak</span>${h.location ? `<span>📍 ${esc(h.location)}</span>` : ""}</div>
         <div class="tags">${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
       </div>
-    </article>`).join("") : `<div class="empty-state">Abhi koi hall publish nahi hua.</div>`;
+    </article>`;
+  }).join("") : `<div class="empty-state">Abhi koi hall publish nahi hua.</div>`;
 
   q("#pkgGrid").innerHTML = PUB.packages.length ? PUB.packages.map((p, i) => {
     const feat = i === 1 && PUB.packages.length > 1;
@@ -981,7 +1006,19 @@ q("#bookingForm").addEventListener("submit", async e => {
 q("#hall").addEventListener("change", () => { updateEstimate(); checkAvailability(); });
 q("#date").addEventListener("change", checkAvailability);
 q("#package").addEventListener("change", updateEstimate);
+
+// Hall photo slider + package select (event delegation)
 document.addEventListener("click", e => {
+  const s = e.target.closest("[data-slide]");
+  if (s) {
+    const media = s.closest(".media");
+    const imgs = qa("img", media), dots = qa(".dots i", media);
+    const cur = imgs.findIndex(i => i.classList.contains("on"));
+    const next = (cur + Number(s.dataset.slide) + imgs.length) % imgs.length;
+    imgs.forEach((im, j) => im.classList.toggle("on", j === next));
+    dots.forEach((d, j) => d.classList.toggle("on", j === next));
+    return;
+  }
   const b = e.target.closest("[data-pkg-id]");
   if (b) {
     q("#package").value = b.dataset.pkgId;
@@ -1272,7 +1309,7 @@ async function setBookingStatus(id, to) {
 }
 
 function openBookingForm() {
-  const hallOpts = ADM.halls.map(h => `<option value="${h.id}">${esc(h.name)} (cap. ${h.guest_capacity})</option>`).join("");
+  const hallOpts = ADM.halls.map(h => `<option value="${h.id}">${esc(h.name)} (${h.guest_capacity} guest tak)</option>`).join("");
   const pkgOpts = `<option value="">Koi package nahi</option>` + ADM.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
   const evOpts = Object.keys(EVENT_LABEL).map(k => `<option value="${k}">${EVENT_LABEL[k]}</option>`).join("");
   openModal("Nayi Booking (Walk-in)", `
@@ -1363,11 +1400,15 @@ function viewHalls() {
   return `
     <div class="toolbar"><button class="btn btn-em btn-sm" data-act="hall-new">+ Naya Hall</button></div>
     <div class="panel"><div class="table-wrap"><table>
-      <thead><tr><th>Image</th><th>Name</th><th>Capacity</th><th>Size</th><th>Price</th><th>Website</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Photos</th><th>Name</th><th>Total Guest</th><th>Location</th><th>Per Head</th><th>Website</th><th>Actions</th></tr></thead>
       <tbody>${ADM.halls.length ? ADM.halls.map((h, i) => `
         <tr style="--i:${i}">
-          <td>${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" />` : `<div class="thumb ph">🏛️</div>`}</td>
-          <td><b>${esc(h.name)}</b></td><td>${h.guest_capacity}</td><td>${h.size_sqft ? h.size_sqft + " sq ft" : "—"}</td>
+          <td>${h.image_paths?.length
+            ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" /><div class="muted" style="font-size:.74rem;margin-top:4px">${h.image_paths.length} photo</div>`
+            : `<div class="thumb ph">🏛️</div>`}</td>
+          <td><b>${esc(h.name)}</b></td>
+          <td>${h.guest_capacity}</td>
+          <td>${esc(h.location || "—")}</td>
           <td>${money(h.base_price)}</td>
           <td>${h.is_published ? `<span class="badge published">Published</span>` : `<span class="badge hidden">Hidden</span>`}</td>
           <td><div class="actions">
@@ -1379,37 +1420,68 @@ function viewHalls() {
 }
 
 function hallForm(h = {}) {
+  const existing = h.image_paths || [];
   return `
     <div class="grid2">
       <div class="field"><label>Hall Name</label><input name="name" value="${esc(h.name || "")}" required /></div>
-      <div class="field"><label>Guest Capacity</label><input name="capacity" type="number" min="1" value="${h.guest_capacity || ""}" required /></div>
-      <div class="field"><label>Size (sq ft)</label><input name="size" type="number" min="1" value="${h.size_sqft || ""}" /></div>
-      <div class="field"><label>Base Price (PKR)</label><input name="price" type="number" min="0" value="${h.base_price ?? ""}" required /></div>
-      <div class="field"><label>Photo (JPG/PNG/WEBP, max 5 MB)</label><input name="image" type="file" accept="image/*" /></div>
+      <div class="field"><label>Total Guest</label><input name="capacity" type="number" min="1" value="${h.guest_capacity || ""}" required /></div>
+      <div class="field"><label>Location</label><input name="location" value="${esc(h.location || "")}" placeholder="Jaise: Model Town, Faisalabad" /></div>
+      <div class="field"><label>Per Head Price (PKR)</label><input name="price" type="number" min="0" value="${h.base_price ?? ""}" required /></div>
       <div class="field"><label>Website par dikhayen?</label>
         <select name="published"><option value="yes" ${h.is_published !== false ? "selected" : ""}>Haan</option><option value="no" ${h.is_published === false ? "selected" : ""}>Nahi</option></select></div>
     </div>
+    ${existing.length ? `
+      <div class="field"><label>Maujooda photos (hatane ke liye tick karein)</label>
+        <div class="thumbs">${existing.map(p => `
+          <div class="thumb-pick">
+            <img src="${esc(imageUrl(p))}" alt="" />
+            <span><input type="checkbox" name="remove" value="${esc(p)}" /> Remove</span>
+          </div>`).join("")}
+        </div>
+      </div>` : ""}
+    <div class="field"><label>Photos add karein (ek se zyada select kar sakte hain, max ${MAX_HALL_PHOTOS}, JPG/PNG/WEBP, har photo 5 MB tak)</label>
+      <input name="images" type="file" accept="image/*" multiple /></div>
     <div class="field"><label>Facilities (comma se alag karein)</label><input name="facilities" value="${esc((h.facilities || []).join(", "))}" /></div>`;
 }
 
 function openHall(id) {
   const h = id ? hallById(id) : null;
   openModal(h ? "Hall Edit Karein" : "Naya Hall", hallForm(h || {}), async fd => {
-    const name = fd.get("name").trim(), capacity = Number(fd.get("capacity")), price = Number(fd.get("price"));
+    const name = fd.get("name").trim();
+    const capacity = Number(fd.get("capacity"));
+    const price = Number(fd.get("price"));
+    const location = (fd.get("location") || "").trim();
     if (name.length < 2) return "Hall ka naam likhein.";
-    if (!(capacity > 0)) return "Capacity 1 se zyada honi chahiye.";
-    if (!(price >= 0)) return "Price sahi likhein.";
+    if (!(capacity > 0)) return "Total guest 1 se zyada hone chahiye.";
+    if (!(price >= 0)) return "Per head price sahi likhein.";
 
-    let paths = h ? h.image_paths || [] : [];
-    const file = fd.get("image");
-    if (file && file.size > 0) {
-      try { paths = [await uploadImage(file)]; } catch (ex) { return ex.message; }
-    }
+    // Purani photos jo remove karni hain, unhe hata dein
+    const removed = fd.getAll("remove");
+    let paths = (h?.image_paths || []).filter(p => !removed.includes(p));
+
+    // Nayi photos upload karein
+    const files = fd.getAll("images").filter(f => f && f.size > 0);
+    if (paths.length + files.length > MAX_HALL_PHOTOS)
+      return `Ek hall ke liye maximum ${MAX_HALL_PHOTOS} photos ho sakti hain.`;
+
+    try {
+      for (let i = 0; i < files.length; i++) {
+        q("#mMsg").textContent = `Photos upload ho rahi hain (${i + 1}/${files.length})...`;
+        paths.push(await uploadImage(files[i]));
+      }
+    } catch (ex) { return ex.message; }
+    q("#mMsg").textContent = "";
+
     const row = {
-      tenant_id: ADM.tenant.id, name, guest_capacity: capacity, base_price: price,
-      size_sqft: Number(fd.get("size")) || null,
+      tenant_id: ADM.tenant.id,
+      name,
+      guest_capacity: capacity,
+      base_price: price,
+      location: location || null,
+      size_sqft: null,
       facilities: (fd.get("facilities") || "").split(",").map(s => s.trim()).filter(Boolean),
-      is_published: fd.get("published") === "yes", image_paths: paths
+      is_published: fd.get("published") === "yes",
+      image_paths: paths
     };
     const res = h ? await sb.from("halls").update(row).eq("id", h.id) : await sb.from("halls").insert(row);
     if (res.error) return friendly(res.error);
@@ -1422,7 +1494,7 @@ function openHall(id) {
 async function uploadImage(file) {
   const ext = file.name.split(".").pop().toLowerCase();
   if (!["jpg", "jpeg", "png", "webp"].includes(ext)) throw new Error("Sirf JPG, PNG ya WEBP image upload karein.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("Image 5 MB se chhoti honi chahiye.");
+  if (file.size > 5 * 1024 * 1024) throw new Error(`"${file.name}" 5 MB se bari hai.`);
   const path = `${ADM.tenant.id}/halls/${crypto.randomUUID()}.${ext}`;
   const { error } = await sb.storage.from("tenant-media").upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw new Error(friendly(error));
