@@ -54,6 +54,8 @@ button,input,select,textarea{font-family:inherit}
 @keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
 @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,162,39,.6)}70%{box-shadow:0 0 0 10px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
+@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.6}to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+@keyframes scrollDot{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
 
 /* =====================================================================
    REVEAL ON SCROLL
@@ -102,6 +104,9 @@ button,input,select,textarea{font-family:inherit}
 .nav-links a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--gold);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
 .nav-links a:hover{color:var(--gold)}
 .nav-links a:hover::after{transform:scaleX(1)}
+.owner-link{border:1.5px solid var(--gold);border-radius:999px;padding:7px 16px!important;margin-left:6px}
+.owner-link::after{display:none!important}
+.owner-link:hover{background:var(--gold);color:var(--em-d)!important}
 .menu-btn{display:none;background:none;border:none;width:42px;height:42px;border-radius:12px;cursor:pointer;color:#fff;font-size:1.3rem;transition:background .3s}
 .topbar.scrolled .menu-btn{color:var(--em)}
 .menu-btn:hover{background:rgba(255,255,255,.12)}
@@ -114,7 +119,6 @@ button,input,select,textarea{font-family:inherit}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,rgba(6,42,33,.35),rgba(6,42,33,.92)),linear-gradient(180deg,rgba(6,42,33,.2),rgba(6,42,33,.85))}
 .petals{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .petal{position:absolute;bottom:-40px;width:10px;height:14px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,var(--gold-l),var(--gold));opacity:.5;animation:rise linear infinite}
-@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.6}to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
 .hero-inner{max-width:880px;padding:140px 22px 120px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;border:1px solid rgba(236,213,139,.45);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);animation:fadeUp .9s var(--ease) .1s both}
 .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulseDot 2s infinite}
@@ -126,7 +130,6 @@ button,input,select,textarea{font-family:inherit}
 .hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s var(--ease) .5s both}
 .scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:20px;animation:fadeIn 1s 1s both}
 .scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold-l);animation:scrollDot 1.8s var(--ease) infinite}
-@keyframes scrollDot{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
 
 /* =====================================================================
    SECTIONS
@@ -139,8 +142,6 @@ section{position:relative;padding:110px 22px}
 .sec-head p{color:var(--mute);margin-top:14px;font-size:1.02rem}
 .divider{width:64px;height:3px;margin:20px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%;animation:gradientMove 4s linear infinite}
 .sec-alt{background:#fff}
-.sec-dark{background:linear-gradient(135deg,var(--em-d),var(--em));color:#fff;overflow:hidden}
-.sec-dark::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(201,162,39,.18),transparent 40%),radial-gradient(circle at 85% 80%,rgba(236,213,139,.12),transparent 40%);pointer-events:none}
 
 /* =====================================================================
    HALL CARDS
@@ -154,7 +155,7 @@ section{position:relative;padding:110px 22px}
 .ph{display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#e7efe9,#f5ecd0)}
 .hall .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,42,33,.55));opacity:.7;transition:opacity .6s}
 .hall:hover .media::after{opacity:1}
-.price-badge{position:absolute;left:16px;bottom:16px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--em);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.92rem;box-shadow:var(--sh-sm);transform:translateY(0);transition:transform .5s var(--spring)}
+.price-badge{position:absolute;left:16px;bottom:16px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--em);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.92rem;box-shadow:var(--sh-sm);transition:transform .5s var(--spring)}
 .hall:hover .price-badge{transform:translateY(-4px)}
 .hall .body{padding:24px}
 .hall h3{font-size:1.35rem;color:var(--em);margin-bottom:6px}
@@ -201,6 +202,8 @@ section{position:relative;padding:110px 22px}
 .progress-txt{font-size:.8rem;color:var(--mute);margin-bottom:24px;text-align:right}
 .auth-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--gold-soft);border-radius:var(--r-sm);padding:14px 18px;margin-bottom:24px;font-size:.92rem}
 .auth-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%}
+.auth-form input{padding:11px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fcfbf7;font-size:.9rem}
+.auth-form input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
 .field{display:flex;flex-direction:column;margin-bottom:18px;position:relative}
 .field label{font-size:.82rem;font-weight:600;color:var(--em);margin-bottom:7px;letter-spacing:.02em}
 .field input,.field select,.field textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:.95rem;background:#fcfbf7;color:var(--ink);transition:border-color .3s,box-shadow .3s,background .3s,transform .3s var(--ease)}
@@ -208,7 +211,7 @@ section{position:relative;padding:110px 22px}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
 .field textarea{min-height:90px;resize:vertical}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.error{color:var(--bad);font-size:.82rem;min-height:0;margin-top:6px;animation:fadeIn .3s both}
+.error{color:var(--bad);font-size:.82rem;margin-top:6px;animation:fadeIn .3s both}
 .error:empty{display:none}
 .hint{font-size:.84rem;margin-top:8px;min-height:18px;transition:color .3s}
 .estimate{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#f6efd9,#fbf7ea);color:var(--em);padding:16px 20px;border-radius:var(--r-sm);margin-bottom:22px;font-weight:600;border:1px solid rgba(201,162,39,.25)}
@@ -347,7 +350,6 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
 .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;animation:fadeUp .5s var(--ease) both}
 .toolbar select{padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:.9rem;transition:border-color .3s,box-shadow .3s}
 .toolbar select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
-.ps{height:140px;border-radius:var(--r);background:linear-gradient(90deg,#f0ece0 25%,#faf8f1 50%,#f0ece0 75%);background-size:600px 100%;animation:shimmer 1.4s infinite linear}
 
 /* modal */
 .modal-bg{position:fixed;inset:0;z-index:100;background:rgba(6,42,33,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .3s both}
@@ -388,6 +390,7 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
   .nav-links.open{transform:none}
   .nav-links a{color:var(--ink)!important;font-size:1.05rem;padding:14px}
   .nav-links a::after{left:14px}
+  .owner-link{text-align:center;margin:10px 0 0}
 }
 @media (max-width:620px){
   section{padding:80px 16px}
@@ -416,6 +419,7 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
         <li><a href="#packages">Packages</a></li>
         <li><a href="#booking">Booking</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li><a href="#admin" class="owner-link">Owner Login</a></li>
       </ul>
       <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
     </nav>
@@ -604,12 +608,11 @@ tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) *
 
 <script>
 /* =====================================================================
-   CONFIG
-   SUPABASE_URL: Dashboard > Project Settings > API > Project URL
-   SUPABASE_ANON_KEY: publishable key. Secret key kabhi yahan na dalein.
+   CONFIG: sirf yahan changes karein
    ===================================================================== */
-const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co"; // <-- Project URL yahan dalein
 const SUPABASE_ANON_KEY = "sb_publishable_1yqx2O_mpDy9ajKT94N8Xw_GI1PoE7_";
+const DEFAULT_TENANT = "royal"; // GitHub Pages / localhost par yahi business dikhegi
 const TZ = "+05:00";
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -674,9 +677,12 @@ const io = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.12 });
 
+// Elements scroll par dikhte hain. 1.5 second baad sab zaroor dikhenge (fallback).
 function observeReveal(root = document) {
-  if (REDUCED) return qa(".reveal", root).forEach(el => el.classList.add("in"));
-  qa(".reveal:not(.in)", root).forEach(el => io.observe(el));
+  const els = qa(".reveal:not(.in)", root);
+  if (REDUCED || !("IntersectionObserver" in window)) return els.forEach(el => el.classList.add("in"));
+  els.forEach(el => io.observe(el));
+  setTimeout(() => els.forEach(el => el.classList.add("in")), 1500);
 }
 
 function animateCounters(root = document) {
@@ -712,7 +718,7 @@ function shakeEl(el) {
   el.classList.add("shake");
 }
 
-// Petals in hero
+// Hero petals
 (function buildPetals() {
   if (REDUCED) return;
   const box = q("#petals");
@@ -725,7 +731,7 @@ function shakeEl(el) {
   }
 })();
 
-// Hero parallax + topbar state
+// Header scroll state, hero parallax, mobile menu
 (function initScrollFx() {
   const top = q("#topbar");
   const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 40);
@@ -744,19 +750,19 @@ function shakeEl(el) {
 })();
 
 /* ===================== TENANT RESOLUTION ===================== */
+// ?t=royal (localhost/GitHub Pages) ya royal.tgcplatform.com (custom domain)
 function tenantSlug() {
   const t = new URLSearchParams(location.search).get("t");
   if (t) return t.toLowerCase();
-  const parts = location.hostname.split(".");
-  if (parts.length >= 3 && parts[0] !== "www") return parts[0].toLowerCase();
-  return null;
+  const m = location.hostname.match(/^([a-z0-9-]+)\.tgcplatform\.com$/i);
+  if (m && m[1] !== "www") return m[1].toLowerCase();
+  return DEFAULT_TENANT;
 }
 
 /* ===================== PUBLIC DATA ===================== */
 async function loadPublic() {
   const slug = tenantSlug();
   PUB.tenant = null;
-  if (!slug) return;
   const { data: t } = await sb.from("tenants_public").select("*").eq("slug", slug).maybeSingle();
   PUB.tenant = t || null;
   if (!t) return;
