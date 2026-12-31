@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-:root{--black:#070707;--ink:#0d0d0d;--card:#131313;--card2:#1a1a1a;--gold:#d4af37;--gold-l:#f3d27a;--gold-d:#8f6f1c;--gold-soft:rgba(212,175,55,.12);--line:rgba(212,175,55,.2);--text:#f4efe1;--mute:#a59a80;--bad:#d9735f;--ease:cubic-bezier(.2,.7,.2,1)}
+.hidden{display:none!important}
+:root{--black:#070707;--ink:#0d0d0d;--card:#131313;--card2:#1a1a1a;--gold:#d4af37;--gold-l:#f3d27a;--gold-d:#8f6f1c;--gold-soft:rgba(212,175,55,.12);--line:rgba(212,175,55,.2);--text:#f4efe1;--mute:#a59a80;--bad:#d9735f;--r:20px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;background:var(--black)}
 body{font-family:Inter,system-ui,sans-serif;background:var(--black);color:var(--text);line-height:1.65;min-height:100vh;display:flex;flex-direction:column;padding-top:74px;-webkit-font-smoothing:antialiased}
@@ -161,7 +162,7 @@ td small{color:var(--mute)}
 .modal{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:28px;animation:up .4s var(--ease) both}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .mhead h3{color:var(--gold-l);font-size:1.4rem}
-.mhead button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--gold);cursor:pointer}
+.mhead button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--gold);cursor:pointer;font-size:1rem}
 .mact{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
 #toasts{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:360px}
 .toast{background:#121212;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:12px;padding:12px 16px;box-shadow:0 20px 40px -16px rgba(0,0,0,.8);animation:slideIn .4s var(--ease) both;font-size:.9rem;color:var(--text)}
@@ -214,7 +215,7 @@ footer .copy{font-size:.78rem;color:#6e6650}
 <div id="toasts"></div>
 <div class="modal-bg hidden" id="modal">
   <div class="modal">
-    <div class="mhead"><h3 id="mTitle"></h3><button type="button" data-close aria-label="Band">✕</button></div>
+    <div class="mhead"><h3 id="mTitle"></h3><button type="button" data-close aria-label="Band karein">✕</button></div>
     <div id="mBody"></div>
   </div>
 </div>
@@ -294,9 +295,10 @@ function toast(msg, type = "ok") {
   el.className = `toast ${type}`;
   el.textContent = msg;
   $("#toasts").appendChild(el);
-  setTimeout(() => { el.classList.add("outT"); el.classList.add("out"); setTimeout(() => el.remove(), 360); }, 3400);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 360); }, 3400);
 }
 
+/* ===================== MODAL ===================== */
 function openModal(title, html, onSubmit, label = "Save") {
   modalFn = onSubmit;
   $("#mTitle").textContent = title;
@@ -311,7 +313,12 @@ function openModal(title, html, onSubmit, label = "Save") {
     </form>`;
   $("#modal").classList.remove("hidden");
 }
-function closeModal() { $("#modal").classList.add("hidden"); modalFn = null; }
+
+function closeModal() {
+  $("#modal").classList.add("hidden");
+  $("#mBody").innerHTML = "";
+  modalFn = null;
+}
 
 $("#mBody").addEventListener("submit", async e => {
   e.preventDefault();
@@ -341,7 +348,6 @@ function gate(me, role) {
   return true;
 }
 
-/* public marquee data (default marquee, ya ?t=slug) */
 async function pub() {
   if (CTX.pub !== undefined) return CTX.pub;
   const slug = new URLSearchParams(location.search).get("t") || DEFAULT_TENANT;
@@ -1120,6 +1126,9 @@ async function route() {
 $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
 window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+// Modal ke bahar (dark area) click karne par bhi band ho jaye
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 
 document.addEventListener("click", async e => {
   if (e.target.closest("[data-close]")) return closeModal();
