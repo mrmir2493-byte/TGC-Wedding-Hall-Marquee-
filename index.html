@@ -114,6 +114,8 @@ section{position:relative;padding:100px 0}
 /* boxes & forms */
 .box{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:38px 34px}
 .box h3{font-size:1.5rem;color:var(--gold-l);margin-bottom:10px}
+.box h4{font-family:"Playfair Display",serif;font-size:1.15rem;color:var(--gold-l);margin:26px 0 14px;padding-top:20px;border-top:1px solid var(--line)}
+.box h4:first-of-type{margin-top:6px;padding-top:0;border-top:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
 .tabs{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:22px}
 .tabs button{flex:1;border:0;background:none;color:var(--mute);padding:10px;border-radius:999px;cursor:pointer;font-weight:600}
@@ -207,7 +209,7 @@ footer .copy{font-size:.78rem;color:#6e6650}
   <p style="margin-top:12px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem">Shaadi ki shaan, ek mehfil mein</p>
   <div class="links">
     <a href="#/home">Home</a><a href="#/about">About Us</a><a href="#/halls">Wedding Halls</a>
-    <a href="#/packages">Packages</a><a href="#/gallery">Gallery</a><a href="#/user-login">User Login</a>
+    <a href="#/packages">Packages</a><a href="#/gallery">Gallery</a><a href="#/owner-register">Marquee Register</a><a href="#/user-login">User Login</a>
   </div>
   <div class="copy">&copy; 2026 MEHFIL · Tamam huqooq mehfooz hain</div>
 </footer>
@@ -256,6 +258,8 @@ const nextDay = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getU
 const dayStart = d => d + "T00:00:00+05:00";
 const imgUrl = p => !p ? "" : /^https?:\/\//.test(p) ? p : sb.storage.from("tenant-media").getPublicUrl(p).data.publicUrl;
 const slugOk = s => /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(s) && !["www", "admin", "app", "api", "dashboard", "static", "master", "mehfil"].includes(s);
+const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const mobileOk = s => /^(\+?92|0)3\d{2}-?\d{7}$/.test(String(s).replace(/\s/g, ""));
 const friendly = e => {
   if (e?.code === "23P01") return "Is hall par is date ki booking pehle se mojood hai.";
   if (e?.code === "42501") return "Aap ko ye kaam karne ki ijazat nahi.";
@@ -554,6 +558,10 @@ function vLogin(kind) {
             <div class="msg" id="authMsg"></div>
             <button class="btn gold block" type="submit">Login</button>
           </form>
+          ${kind === "owner" ? `<div class="center" style="margin-top:22px">
+            <p style="margin-bottom:12px">Abhi tak marquee register nahi ki?</p>
+            <a class="btn line sm" href="#/owner-register">Marquee Register Karein</a>
+          </div>` : ""}
         </div>
       </div>
     </section>`);
@@ -583,35 +591,111 @@ async function authSubmit(form) {
     await sb.auth.signOut(); msg.textContent = "Ye account master admin nahi hai."; return shake(form);
   }
   if (kind === "owner" && me.role !== "owner") {
-    await sb.auth.signOut(); msg.textContent = "Ye owner account nahi hai. User Login se apni marquee register karein."; return shake(form);
+    await sb.auth.signOut();
+    msg.textContent = "Ye owner account nahi hai. Pehle Marquee Register Karein, phir isi email aur password se login karein.";
+    return shake(form);
   }
   toast("Khush amdeed!");
   go(me.role === "master_admin" ? "#/master" : me.role === "owner" ? "#/owner" : "#/account");
 }
 
-const regFormHtml = () => `
-  <h3>Apni Marquee Register Karein</h3>
-  <p>Marquee ke malik hain? Register karein, TGC ki approval ke baad aap ka dashboard khul jayega.</p>
-  <form data-form="reg" novalidate style="margin-top:18px">
-    <div class="field"><label>Marquee ka naam</label><input name="name" required/></div>
-    <div class="field"><label>Website address (jaise: royal)</label><input name="slug" required/></div>
-    <div class="field"><label>Phone</label><input name="phone"/></div>
-    <div class="field"><label>Address</label><input name="address"/></div>
-    <div class="msg"></div>
-    <button class="btn gold block" type="submit">Marquee register karein</button>
-  </form>`;
+/* =====================================================================
+   MARQUEE OWNER REGISTER (ek hi form mein account + marquee)
+   ===================================================================== */
+function vOwnerRegister() {
+  page(`
+    ${hero("Marquee Owner", `Apni <span class="gt">Marquee</span> Register Karein`, "Ek hi form mein apna owner account aur apni marquee dono bana lein. Approval ke baad dashboard khul jayega.")}
+    <section>
+      <div class="wrap">
+        <form class="box" data-form="ownreg" novalidate style="max-width:880px;margin:auto">
+          <h4>Owner ki maloomat</h4>
+          <div class="grid2">
+            <div class="field"><label>Owner ka poora naam</label><input name="oname" required autocomplete="name"/></div>
+            <div class="field"><label>Owner ka mobile</label><input name="mobile" placeholder="0300-1234567" required autocomplete="tel"/></div>
+            <div class="field"><label>Email (login ke liye)</label><input name="email" type="email" required autocomplete="username"/></div>
+            <div class="field"><label>Password (min 6)</label><input name="password" type="password" required autocomplete="new-password"/></div>
+          </div>
 
-async function regSubmit(f) {
-  const fd = new FormData(f), msg = f.querySelector(".msg");
+          <h4>Marquee ki maloomat</h4>
+          <div class="grid2">
+            <div class="field"><label>Marquee ka naam</label><input name="mname" required/></div>
+            <div class="field"><label>Website address (jaise: royal)</label><input name="slug" required/></div>
+            <div class="field"><label>Marquee ka phone</label><input name="mphone" placeholder="0300-1234567"/></div>
+            <div class="field"><label>WhatsApp</label><input name="wa" placeholder="0300-1234567"/></div>
+            <div class="field"><label>Marquee ki email</label><input name="memail" type="email"/></div>
+            <div class="field"><label>Address (shehar sahit)</label><input name="address"/></div>
+          </div>
+          <div class="field"><label>Tagline (chhota jumla)</label><input name="tagline" placeholder="Jaise: Aap ki khushi, hamara aangan"/></div>
+          <div class="field"><label>Marquee ke baare mein</label><textarea name="about"></textarea></div>
+
+          <div class="note">Website address sirf chhote huroof, numbers aur - par ho sakta hai. Register hone ke baad TGC approval dega. Approval ke baad isi email aur password se Owner Login karke dashboard khol sakte hain.</div>
+          <div class="msg" id="regMsg"></div>
+          <button class="btn gold block" type="submit">Register karein</button>
+        </form>
+      </div>
+    </section>`);
+}
+
+async function ownerRegSubmit(f) {
+  const fd = new FormData(f), msg = $("#regMsg"), b = f.querySelector("button[type=submit]");
+  const v = k => String(fd.get(k) || "").trim();
+  const oname = v("oname"), mobile = v("mobile"), email = v("email").toLowerCase(), password = String(fd.get("password") || "");
+  const mname = v("mname"), slug = v("slug").toLowerCase();
+  const mphone = v("mphone"), wa = v("wa"), memail = v("memail"), address = v("address"), tagline = v("tagline"), about = v("about");
+  const fail = t => { msg.textContent = t; shake(f); };
   msg.textContent = "";
-  const slug = fd.get("slug").trim().toLowerCase(), name = fd.get("name").trim();
-  if (name.length < 2) { msg.textContent = "Marquee ka naam likhein."; return; }
-  if (!slugOk(slug)) { msg.textContent = "Website address sirf chhote huroof, numbers aur - par ho (3 se 63 huroof), aur reserved na ho."; return; }
+
+  if (oname.length < 3) return fail("Owner ka naam kam az kam 3 huroof ka ho.");
+  if (!mobileOk(mobile)) return fail("Owner ka sahi mobile number likhein (e.g. 0300-1234567).");
+  if (!emailOk(email)) return fail("Sahi email likhein.");
+  if (password.length < 6) return fail("Password kam az kam 6 huroof ka ho.");
+  if (mname.length < 2) return fail("Marquee ka naam likhein.");
+  if (!slugOk(slug)) return fail("Website address sirf chhote huroof, numbers aur - par ho (3 se 63 huroof), aur reserved na ho.");
+  if (memail && !emailOk(memail)) return fail("Marquee ki email sahi likhein.");
+  if (mphone && !/^[0-9+\-\s()]{7,20}$/.test(mphone)) return fail("Marquee ka phone sahi likhein.");
+
+  b.disabled = true;
+  msg.textContent = "Account check ho raha hai...";
+
+  // 1) Agar ye email pehle se mojood hai aur password sahi hai, to usi account ko owner banayein.
+  const si = await sb.auth.signInWithPassword({ email, password });
+  if (si.data?.user) {
+    const me = await who();
+    if (me?.role === "master_admin") { b.disabled = false; return fail("Ye master admin account hai. Owner ke liye alag email use karein."); }
+    if (me?.tenant) { b.disabled = false; toast("Aap ki marquee pehle se register hai."); return go("#/owner"); }
+  } else {
+    // 2) Naya account banayein.
+    const su = await sb.auth.signUp({ email, password, options: { data: { full_name: oname } } });
+    if (su.error) {
+      b.disabled = false;
+      return fail(/already/i.test(su.error.message)
+        ? "Ye email pehle se registered hai. Sahi password dein, ya Owner Login use karein."
+        : su.error.message);
+    }
+    if (!su.data.session) {
+      b.disabled = false;
+      msg.textContent = "Account ban gaya. Email confirm karein, phir isi page par wapas aa kar dobara Register dabayein.";
+      return;
+    }
+  }
+
+  // 3) Marquee register karein (ye server par tenant aur owner role banata hai)
   const { error } = await sb.rpc("register_marquee", {
-    p_slug: slug, p_business_name: name, p_phone: fd.get("phone") || null,
-    p_email: null, p_address: fd.get("address") || null
+    p_slug: slug, p_business_name: mname,
+    p_phone: mphone || null, p_email: memail || null, p_address: address || null
   });
-  if (error) { msg.textContent = friendly(error); return; }
+  if (error) { b.disabled = false; return fail(friendly(error)); }
+
+  // 4) Owner ki profile aur marquee ki extra maloomat save karein
+  const { data: { user } } = await sb.auth.getUser();
+  await sb.from("profiles").update({ full_name: oname, phone: mobile }).eq("id", user.id);
+  const r = await who();
+  if (r?.tenant) {
+    await sb.from("tenants").update({
+      tagline: tagline || null, whatsapp: wa || null, about: about || null
+    }).eq("id", r.tenant.id);
+  }
+  CTX.pub = undefined;
   toast("Marquee register ho gayi. Approval ka intezar karein.");
   go("#/owner");
 }
@@ -642,7 +726,9 @@ async function vAccount(me) {
           ${me.tenant
             ? `<h3>Meri Marquee</h3><p>${esc(me.tenant.business_name)} · ${badge(me.tenant.status)}</p>
                <div class="cta"><a class="btn gold sm" href="#/owner">Dashboard kholein</a></div>`
-            : regFormHtml()}
+            : `<h3>Apni Marquee Register Karein</h3>
+               <p>Marquee ke malik hain? Naye page par apna account aur marquee ek sath register karein.</p>
+               <div class="cta"><a class="btn gold sm" href="#/owner-register">Marquee Register Karein</a></div>`}
         </div>
       </div>
     </section>`);
@@ -654,13 +740,13 @@ async function vAccount(me) {
 async function vOwner(me) {
   if (!gate(me, "owner")) return;
   const T = me.tenant;
-  if (!T) return page(blockBox("Marquee register nahi", "Pehle apni marquee register karein.", "#/account", "Register karein"));
+  if (!T) return page(blockBox("Marquee register nahi", "Pehle apni marquee register karein.", "#/owner-register", "Marquee Register Karein"));
   if (T.status !== "approved") {
     return page(`${hero("Mera Dashboard", esc(T.business_name))}
       <section><div class="wrap"><div class="box center" style="max-width:600px;margin:auto">
         <h3>Approval ka intezar</h3>
         <p>Aap ki marquee ka status: ${badge(T.status)}</p>
-        <div class="note">TGC ki approval aur subscription ke baad dashboard poori tarah khul jayega.</div>
+        <div class="note">Aap ki marquee TGC ki approval ka intezar kar rahi hai. Approval aur subscription ke baad dashboard poori tarah khul jayega.</div>
       </div></div></section>`);
   }
   page(`
@@ -1088,7 +1174,8 @@ function navHtml(me) {
     .map(([r, l]) => `<a href="#/${r}" data-r="${r}">${l}</a>`).join("");
   if (!me) {
     return links +
-      `<a class="pill" href="#/owner-login" data-r="owner-login">Owner Login</a>
+      `<a class="pill" href="#/owner-register" data-r="owner-register">Marquee Register</a>
+       <a class="pill" href="#/owner-login" data-r="owner-login">Owner Login</a>
        <a class="pill" href="#/master-login" data-r="master-login">Master Admin Login</a>
        <a class="gold" href="#/user-login" data-r="user-login">User Login</a>`;
   }
@@ -1101,6 +1188,7 @@ function navHtml(me) {
 
 const ROUTES = {
   home: vHome, about: vAbout, halls: vHalls, packages: vPackages, gallery: vGallery,
+  "owner-register": () => vOwnerRegister(),
   "owner-login": () => vLogin("owner"),
   "master-login": () => vLogin("master"),
   "user-login": () => vLogin("user"),
@@ -1126,8 +1214,6 @@ async function route() {
 $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
 window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-
-// Modal ke bahar (dark area) click karne par bhi band ho jaye
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 
 document.addEventListener("click", async e => {
@@ -1176,7 +1262,7 @@ document.addEventListener("click", async e => {
 document.addEventListener("submit", async e => {
   const f = e.target;
   if (f.id === "authForm") { e.preventDefault(); return authSubmit(f); }
-  if (f.dataset.form === "reg") { e.preventDefault(); return regSubmit(f); }
+  if (f.dataset.form === "ownreg") { e.preventDefault(); return ownerRegSubmit(f); }
   if (f.dataset.form === "site") { e.preventDefault(); return siteSubmit(f); }
   if (f.dataset.form === "mset") { e.preventDefault(); return mSettingsSubmit(f); }
   if (f.dataset.form === "mplan") { e.preventDefault(); return mPlanSubmit(f); }
