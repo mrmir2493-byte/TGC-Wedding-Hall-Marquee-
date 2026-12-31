@@ -3,159 +3,242 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TGC Wedding Hall & Marquee</title>
+<title>MEHFIL · Shaadi ki Shaan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-:root{--em:#0b4d3b;--em-d:#062a21;--em-l:#16775a;--gold:#c9a227;--gold-l:#ecd58b;--gold-soft:rgba(201,162,39,.14);--cream:#fbf9f4;--ink:#17221e;--mute:#6f7a75;--line:#ebe5d4;--ok:#1f7a48;--bad:#b03a2e;--r:18px;--sh:0 18px 40px -18px rgba(6,42,33,.28);--ease:cubic-bezier(.2,.7,.2,1)}
+/* =====================================================================
+   BLACK & GOLD THEME
+   ===================================================================== */
+:root{
+  --black:#070707; --ink:#0d0d0d; --card:#141414; --card-2:#1b1b1b;
+  --gold:#d4af37; --gold-l:#f3d27a; --gold-d:#8f6f1c;
+  --gold-soft:rgba(212,175,55,.12); --line:rgba(212,175,55,.22);
+  --text:#f4efe1; --mute:#a59a80; --bad:#d9735f; --ok:#c9a227;
+  --r:20px; --ease:cubic-bezier(.2,.7,.2,1);
+  --glow:0 0 0 1px rgba(212,175,55,.25),0 24px 60px -20px rgba(212,175,55,.25);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;padding-top:70px;min-height:100vh;display:flex;flex-direction:column}
-h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;color:var(--em);letter-spacing:-.01em}
+html{scroll-behavior:smooth;background:var(--black)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--black);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;padding-top:76px;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:.005em;color:var(--text)}
+p{color:var(--mute)}
 a{color:inherit}
 button,input,select,textarea{font-family:inherit;font-size:inherit}
-.wrap{max-width:1200px;margin:auto;padding:0 22px;width:100%}
 main{flex:1}
+.wrap{max-width:1220px;margin:auto;padding:0 24px;width:100%}
+::selection{background:var(--gold);color:#000}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+/* gold text */
+.gt{background:linear-gradient(115deg,var(--gold-d) 0%,var(--gold-l) 35%,var(--gold) 55%,var(--gold-d) 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:220% center}}
+
+/* keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
-@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes pageIn{from{opacity:0}to{opacity:1}}
-#app{animation:pageIn .5s var(--ease) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(6deg)}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#app{animation:pageIn .6s var(--ease) both}
 
 /* ---------- navbar ---------- */
-.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);animation:fadeDown .6s var(--ease) both}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:14px}
-.brand{font-family:"Playfair Display",serif;font-weight:700;font-size:1.35rem;color:var(--em);text-decoration:none;white-space:nowrap}
-.brand i{font-style:normal;color:var(--gold)}
-.menu{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.menu a{text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:500;font-size:.9rem;transition:background .25s,color .25s}
-.menu a:hover{background:var(--gold-soft);color:var(--em)}
-.menu a.on{color:var(--em);background:var(--gold-soft);font-weight:600}
-.menu a.pill{border:1.5px solid var(--gold)}
-.menu a.pill:hover{background:var(--gold);color:var(--em-d)}
-.burger{display:none;background:none;border:none;font-size:1.5rem;color:var(--em);cursor:pointer;width:42px;height:42px;border-radius:12px}
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(7,7,7,.72);backdrop-filter:blur(14px) saturate(140%);border-bottom:1px solid var(--line);animation:fadeDown .7s var(--ease) both;transition:background .4s}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand .mark{width:38px;height:38px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-size:1.05rem;color:var(--gold);background:radial-gradient(circle,rgba(212,175,55,.2),transparent 70%)}
+.brand .name{font-family:"Playfair Display",serif;font-weight:700;font-size:1.4rem;letter-spacing:.32em;color:var(--text)}
+.menu{display:flex;gap:2px;align-items:center}
+.menu a{position:relative;text-decoration:none;padding:9px 13px;font-size:.88rem;letter-spacing:.02em;color:#d8cfb6;transition:color .3s}
+.menu a::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.menu a:hover,.menu a.on{color:var(--gold-l)}
+.menu a:hover::after,.menu a.on::after{transform:scaleX(1)}
+.menu a.pill{margin-left:6px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-l)}
+.menu a.pill::after{display:none}
+.menu a.pill:hover{background:var(--gold);color:#000}
+.burger{display:none;background:none;border:1px solid var(--line);color:var(--gold);font-size:1.2rem;width:44px;height:44px;border-radius:12px;cursor:pointer}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;border:none;font-weight:600;cursor:pointer;text-decoration:none;position:relative;transition:transform .3s var(--ease),box-shadow .3s,background .3s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(6,42,33,.5)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 28px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:.92rem;letter-spacing:.02em;cursor:pointer;text-decoration:none;white-space:nowrap;overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s,background .35s,color .35s,border-color .35s}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn:hover::before{transform:translateX(120%)}
+.btn:hover{transform:translateY(-2px)}
 .btn:active{transform:scale(.98)}
-.btn.primary{background:linear-gradient(135deg,var(--em),var(--em-l));color:#fff}
-.btn.gold{background:linear-gradient(135deg,var(--gold),#e0b84a);color:var(--em-d)}
-.btn.ghost{background:#f1ede0;color:var(--em)}
-.btn.outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
-.btn.sm{padding:8px 14px;font-size:.82rem}
+.btn.gold{background:linear-gradient(135deg,var(--gold-l),var(--gold) 45%,var(--gold-d));color:#000;box-shadow:0 10px 30px -12px rgba(212,175,55,.6)}
+.btn.gold:hover{box-shadow:0 16px 40px -12px rgba(212,175,55,.85)}
+.btn.line{background:transparent;color:var(--gold-l);border-color:var(--gold)}
+.btn.line:hover{background:var(--gold-soft);color:var(--gold-l)}
+.btn.dark{background:#1b1b1b;color:var(--gold-l);border-color:var(--line)}
+.btn.dark:hover{border-color:var(--gold)}
+.btn.sm{padding:9px 16px;font-size:.8rem}
 .btn.block{width:100%}
 .btn.loading{color:transparent!important;pointer-events:none}
-.btn.loading::after{content:"";position:absolute;width:16px;height:16px;border:2.5px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.btn.loading::after{content:"";position:absolute;width:17px;height:17px;border:2px solid #000;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 
 /* ---------- hero ---------- */
-.hero{padding:90px 0 84px;background:linear-gradient(-45deg,var(--em-d),var(--em),#0f5e48,var(--em-d));background-size:300% 300%;animation:gradientMove 16s ease infinite;color:#fff;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;border:1px solid rgba(236,213,139,.2);right:-160px;top:-180px;animation:float 12s ease-in-out infinite}
-.hero.small{padding:70px 0 60px}
-.eyebrow{display:inline-block;font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-l);border:1px solid rgba(236,213,139,.4);padding:6px 16px;border-radius:999px;animation:fadeUp .8s var(--ease) both}
-.hero h1{color:#fff;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.1;margin:20px 0 14px;animation:fadeUp .9s var(--ease) .1s both}
-.hero h1 span{color:var(--gold-l);font-style:italic;font-weight:500}
-.hero p{max-width:640px;margin:0 auto;color:rgba(255,255,255,.86);font-size:1.05rem;animation:fadeUp .9s var(--ease) .2s both}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px;animation:fadeUp .9s var(--ease) .3s both}
+.hero{position:relative;min-height:calc(100vh - 76px);display:flex;align-items:center;overflow:hidden;isolation:isolate;padding:70px 0 90px}
+.hero-bg{position:absolute;inset:0;z-index:-3;background:url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2200&q=80") center/cover;opacity:.32;filter:grayscale(.4) contrast(1.1);transform:scale(1.06);animation:slowZoom 22s var(--ease) infinite alternate}
+@keyframes slowZoom{to{transform:scale(1.14)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(90% 70% at 70% 30%,rgba(212,175,55,.18),transparent 60%),linear-gradient(180deg,rgba(7,7,7,.2),var(--black) 92%)}
+.hero .flourish{position:absolute;inset:auto -4% 0 -4%;height:auto;z-index:-1;opacity:.95;pointer-events:none}
+.hero .flourish path{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.2s var(--ease) .3s forwards}
+.hero .flourish path.thin{stroke-width:.7;opacity:.6;animation-duration:4s}
+.sparkle{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--gold-l);box-shadow:0 0 12px var(--gold-l);animation:twinkle 4s ease-in-out infinite;z-index:-1}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);animation:fadeUp .9s var(--ease) both}
+.eyebrow::before,.eyebrow::after{content:"";width:34px;height:1px;background:var(--gold)}
+.hero h1{font-size:clamp(2.7rem,6.2vw,5.4rem);line-height:1.02;margin:26px 0 22px;animation:fadeUp 1s var(--ease) .1s both}
+.hero h1 em{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:1.05em}
+.hero p.lead{max-width:560px;font-size:1.08rem;color:#cfc4a6;animation:fadeUp 1s var(--ease) .25s both}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:38px;animation:fadeUp 1s var(--ease) .4s both}
+.hero .stat-row{display:flex;gap:40px;margin-top:54px;padding-top:28px;border-top:1px solid var(--line);animation:fadeUp 1s var(--ease) .55s both}
+.hero .stat-row b{display:block;font-family:"Playfair Display",serif;font-size:1.9rem;color:var(--gold-l);font-weight:600}
+.hero .stat-row small{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.hero-art{position:relative;aspect-ratio:4/5;border-radius:240px 240px 24px 24px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,rgba(212,175,55,.22),transparent 60%),linear-gradient(180deg,#151515,#070707);display:flex;align-items:center;justify-content:center;animation:fadeUp 1.1s var(--ease) .3s both;overflow:hidden}
+.hero-art::before{content:"";position:absolute;inset:14px;border:1px solid rgba(212,175,55,.35);border-radius:226px 226px 18px 18px}
+.hero-art .big{font-family:"Playfair Display",serif;font-size:clamp(3.2rem,7vw,5.2rem);font-weight:700;letter-spacing:.2em;text-align:center;line-height:1.1}
+.hero-art .big span{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:.38em;letter-spacing:.06em;margin-top:18px;color:var(--mute)}
+.hero-art .orb{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold-l),var(--gold-d));opacity:.8;filter:blur(1px);box-shadow:0 0 60px rgba(212,175,55,.5);animation:drift 9s ease-in-out infinite;bottom:12%;right:10%}
+.hero-art .orb.two{width:70px;height:70px;top:14%;left:12%;opacity:.5;animation-duration:12s}
 
-/* ---------- sections & cards ---------- */
-section{padding:84px 0}
-.alt{background:#fff}
-.head{text-align:center;max-width:640px;margin:0 auto 44px}
-.kicker{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.head h2{font-size:clamp(1.9rem,3.6vw,2.6rem);margin:10px 0 8px}
-.head p{color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px}
-.grid.three{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.card{background:#fff;border-radius:var(--r);box-shadow:0 2px 10px rgba(6,42,33,.06);border:1px solid var(--line);overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s;text-decoration:none;color:inherit;display:block}
-.card:hover{transform:translateY(-8px);box-shadow:var(--sh)}
-.card .cb{padding:22px}
-.card h3{font-size:1.2rem;margin-bottom:6px}
-.card p{color:var(--mute);font-size:.92rem}
-.thumb,.ph{width:100%;height:200px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:linear-gradient(135deg,#e7efe9,#f5ecd0)}
-.tag{display:inline-block;margin:10px 6px 0 0;font-size:.76rem;padding:4px 11px;border-radius:999px;background:var(--gold-soft);color:var(--em);font-weight:500}
-.price{font-family:"Playfair Display",serif;font-size:1.3rem;color:var(--gold);font-weight:700;margin-top:10px}
-.price small{font-family:Inter,sans-serif;font-size:.8rem;color:var(--mute);font-weight:500}
-.feat{text-align:center;padding:30px 22px}
-.feat .ic{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.6rem;background:linear-gradient(135deg,var(--em),var(--em-l));color:var(--gold-l)}
-.feat h3{font-size:1.2rem;margin-bottom:6px}
-.feat p{color:var(--mute);font-size:.92rem}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
-.visual{height:380px;border-radius:var(--r);background:linear-gradient(160deg,var(--em),var(--em-d));box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;color:var(--gold-l);font-family:"Playfair Display",serif;font-size:2rem;text-align:center;padding:30px}
-.split h2{font-size:clamp(1.8rem,3.2vw,2.4rem);margin:10px 0 14px}
-.split p{color:var(--mute);margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:30px}
-.stats div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center}
-.stats b{display:block;font-family:"Playfair Display",serif;font-size:2rem;color:var(--em)}
-.stats small{color:var(--mute)}
-.gal{columns:3 260px;column-gap:18px}
-.gal figure{break-inside:avoid;margin-bottom:18px;border-radius:var(--r);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(6,42,33,.06)}
-.gal img{width:100%;display:block}
-.gal figcaption{padding:12px 14px;font-size:.9rem;color:var(--mute)}
-.pkg{text-align:center;padding:36px 28px}
-.pkg.best{background:linear-gradient(160deg,var(--em),var(--em-d));color:#fff}
-.pkg.best h3{color:#fff}
-.pkg.best p,.pkg.best li{color:rgba(255,255,255,.85)}
-.pkg .amt{font-family:"Playfair Display",serif;font-size:2.3rem;color:var(--gold);font-weight:700;margin:10px 0}
-.pkg.best .amt{color:var(--gold-l)}
-.pkg ul{list-style:none;text-align:left;margin:18px 0 22px}
-.pkg li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:.93rem}
-.pkg li::before{content:"✓ ";color:var(--gold);font-weight:700}
-.empty{text-align:center;color:var(--mute);padding:40px 10px;grid-column:1/-1}
+/* ---------- sections ---------- */
+section{position:relative;padding:110px 0}
+.alt{background:linear-gradient(180deg,var(--ink),#0a0a0a)}
+.head{text-align:center;max-width:680px;margin:0 auto 60px}
+.kicker{display:inline-block;font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.head h2{font-size:clamp(2rem,4vw,3rem);margin:14px 0 14px}
+.head .rule{width:88px;height:1px;margin:0 auto 18px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.head p{font-size:1.02rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:28px}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+
+/* ---------- cards ---------- */
+.card{position:relative;background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .6s;text-decoration:none;color:inherit;display:block}
+.card:hover{transform:translateY(-8px);border-color:rgba(212,175,55,.55);box-shadow:var(--glow)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(212,175,55,.14),transparent 55%);opacity:0;transition:opacity .6s;pointer-events:none}
+.card:hover::after{opacity:1}
+.card .cb{padding:26px}
+.card h3{font-size:1.28rem;margin-bottom:8px;color:var(--gold-l)}
+.card p{font-size:.93rem}
+.thumb,.ph{width:100%;height:230px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:radial-gradient(circle at 50% 40%,rgba(212,175,55,.2),#0c0c0c 70%);color:var(--gold);transition:transform 1.2s var(--ease)}
+.card:hover .thumb{transform:scale(1.06)}
+.tag{display:inline-block;margin:12px 6px 0 0;font-size:.72rem;letter-spacing:.06em;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--gold-l);background:var(--gold-soft)}
+.price{font-family:"Playfair Display",serif;font-size:1.45rem;color:var(--gold-l);font-weight:600;margin-top:14px}
+.price small{font-family:Inter,sans-serif;font-size:.74rem;color:var(--mute);letter-spacing:.06em}
+.feat{text-align:center;padding:40px 28px}
+.feat .ic{width:70px;height:70px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--gold);border:1px solid var(--gold);background:radial-gradient(circle,rgba(212,175,55,.2),transparent 70%);transition:transform .6s var(--spring,cubic-bezier(.34,1.56,.64,1)),box-shadow .6s}
+.card:hover .feat .ic,.feat:hover .ic{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 40px rgba(212,175,55,.35)}
+.feat h3{font-size:1.25rem;margin-bottom:10px}
+
+/* ---------- split / visual ---------- */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.visual{position:relative;height:440px;border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,rgba(212,175,55,.25),transparent 60%),linear-gradient(160deg,#171717,#050505);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;overflow:hidden}
+.visual .vt{font-family:"Playfair Display",serif;font-size:2.4rem;letter-spacing:.2em;font-weight:700}
+.visual .vs{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.4rem;color:var(--mute);margin-top:12px}
+.split h2{font-size:clamp(2rem,3.4vw,2.8rem);margin:14px 0 18px}
+.split p{margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;margin-top:38px}
+.stats div{border:1px solid var(--line);border-radius:var(--r);padding:26px 18px;text-align:center;background:rgba(255,255,255,.015)}
+.stats b{display:block;font-family:"Playfair Display",serif;font-size:2.1rem;color:var(--gold-l);font-weight:600}
+.stats small{color:var(--mute);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- packages ---------- */
+.pkg{text-align:center;padding:46px 30px}
+.pkg h3{font-size:1.6rem}
+.pkg .amt{font-family:"Playfair Display",serif;font-size:2.5rem;color:var(--gold-l);font-weight:600;margin:14px 0 6px}
+.pkg .per{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:24px}
+.pkg ul{list-style:none;text-align:left;margin:0 0 30px}
+.pkg li{padding:11px 0;border-bottom:1px solid rgba(212,175,55,.12);font-size:.93rem;color:#d8cfb6}
+.pkg li::before{content:"◆  ";color:var(--gold);font-size:.7rem}
+.pkg.best{background:linear-gradient(170deg,#211a07,#0c0c0c 60%);border-color:var(--gold);box-shadow:var(--glow)}
+.pkg.best::before{content:"Most Popular";position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:#000;background:linear-gradient(135deg,var(--gold-l),var(--gold));padding:5px 14px;border-radius:999px}
+.pkg.best h3{margin-top:14px}
+
+/* ---------- gallery ---------- */
+.gal{columns:3 280px;column-gap:20px}
+.gal figure{break-inside:avoid;margin-bottom:20px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card);transition:transform .6s var(--ease),border-color .6s}
+.gal figure:hover{transform:translateY(-6px);border-color:var(--gold)}
+.gal img{width:100%;display:block;transition:transform 1s var(--ease)}
+.gal figure:hover img{transform:scale(1.05)}
+.gal figcaption{padding:14px 16px;font-size:.88rem;color:var(--mute)}
 
 /* ---------- auth & account ---------- */
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
-.box{background:#fff;border-radius:var(--r);padding:32px;box-shadow:var(--sh);border:1px solid var(--line)}
-.box h3{font-size:1.4rem;margin-bottom:6px}
-.box .sub{color:var(--mute);font-size:.92rem;margin-bottom:18px}
-.tabs{display:flex;background:#f1ede0;border-radius:999px;padding:4px;margin-bottom:20px}
-.tabs button{flex:1;border:none;background:none;padding:9px;border-radius:999px;cursor:pointer;font-weight:600;color:var(--mute);transition:background .3s,color .3s}
-.tabs button.on{background:#fff;color:var(--em);box-shadow:0 2px 8px rgba(6,42,33,.12)}
-.field{display:flex;flex-direction:column;margin-bottom:14px}
-.field label{font-size:.82rem;font-weight:600;color:var(--em);margin-bottom:6px}
-.field input{padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fcfbf7;transition:border-color .3s,box-shadow .3s}
-.field input:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.box{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:40px 36px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.box h3{font-size:1.6rem;margin-bottom:8px;color:var(--gold-l)}
+.box .sub{font-size:.92rem;margin-bottom:22px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:24px}
+.tabs button{flex:1;border:none;background:none;padding:10px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--mute);transition:background .4s,color .4s}
+.tabs button.on{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#000}
+.field{display:flex;flex-direction:column;margin-bottom:18px}
+.field label{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.field input{padding:14px 16px;border:1px solid rgba(212,175,55,.2);border-radius:12px;background:#0b0b0b;color:var(--text);transition:border-color .3s,box-shadow .3s}
+.field input::placeholder{color:#5f5742}
+.field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.14)}
 .msg{color:var(--bad);font-size:.88rem;min-height:20px;margin-top:4px}
 .shake{animation:shake .4s}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
-.kv small{display:block;color:var(--mute);font-size:.78rem}
-.kv b{font-weight:600}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:600}
-.badge.ok{background:#e3f3e8;color:var(--ok)}
-.badge.warn{background:#fdf3d8;color:#b07a12}
-.badge.bad{background:#fbe9e7;color:var(--bad)}
-.note{background:var(--gold-soft);border-radius:12px;padding:12px 14px;font-size:.9rem;color:var(--em);margin:14px 0}
-.tw{overflow-x:auto;margin-top:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.kv small{display:block;color:var(--mute);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.kv b{font-weight:600;color:var(--text)}
+.badge{display:inline-block;padding:5px 13px;border-radius:999px;font-size:.74rem;letter-spacing:.06em;border:1px solid}
+.badge.ok{color:var(--gold-l);border-color:var(--gold);background:var(--gold-soft)}
+.badge.warn{color:#e0b860;border-color:rgba(224,184,96,.5)}
+.badge.bad{color:var(--bad);border-color:rgba(217,115,95,.5)}
+.note{background:var(--gold-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:.92rem;color:#e7dcc0;margin:18px 0}
+.tw{overflow-x:auto;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
-hr{border:none;border-top:1px solid var(--line);margin:24px 0}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(212,175,55,.14)}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+td{color:#e7dcc0}
+hr{border:none;border-top:1px solid var(--line);margin:28px 0}
+.empty{text-align:center;color:var(--mute);padding:48px 10px;grid-column:1/-1;font-family:"Cormorant Garamond",serif;font-size:1.25rem;font-style:italic}
+
+/* ---------- CTA band ---------- */
+.band{text-align:center;padding:100px 24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(70% 90% at 50% 0%,rgba(212,175,55,.14),transparent 70%)}
+.band h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:16px}
+.band p{max-width:560px;margin:0 auto 34px}
 
 /* ---------- footer & toast ---------- */
-footer{background:var(--em-d);color:#c9d8d1;text-align:center;padding:40px 22px;font-size:.9rem}
-footer a{color:var(--gold-l);margin:0 6px}
-#toasts{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:360px}
-.toast{background:#fff;border-left:4px solid var(--ok);box-shadow:0 14px 34px -14px rgba(0,0,0,.35);border-radius:12px;padding:12px 16px;animation:slideIn .4s var(--ease) both;font-size:.9rem}
+footer{position:relative;background:#050505;border-top:1px solid var(--line);padding:70px 24px 34px;text-align:center;font-size:.9rem}
+footer .brand{justify-content:center;margin-bottom:18px}
+footer .links{display:flex;gap:26px;justify-content:center;flex-wrap:wrap;margin:24px 0}
+footer .links a{text-decoration:none;color:#c9bd9b;font-size:.88rem;letter-spacing:.04em;transition:color .3s}
+footer .links a:hover{color:var(--gold-l)}
+footer .copy{font-size:.78rem;color:#6e6650;margin-top:26px;letter-spacing:.06em}
+#toasts{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:12px;max-width:380px}
+.toast{background:#121212;border:1px solid var(--line);border-left:3px solid var(--gold);box-shadow:0 20px 40px -16px rgba(0,0,0,.8);border-radius:12px;padding:14px 18px;color:var(--text);animation:slideIn .45s var(--ease) both;font-size:.9rem}
 .toast.bad{border-left-color:var(--bad)}
 .toast.out{animation:toastOut .35s forwards}
 
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .hero-grid,.split,.two{grid-template-columns:1fr}
+  .hero-art{max-width:420px;margin:0 auto;width:100%}
+  .visual{height:300px}
+  .kv{grid-template-columns:1fr}
+}
 @media (max-width:900px){
   .burger{display:block}
-  .menu{position:fixed;top:70px;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;padding:14px 18px 22px;border-bottom:1px solid var(--line);box-shadow:var(--sh);display:none}
+  .menu{position:fixed;top:76px;left:0;right:0;flex-direction:column;align-items:stretch;background:rgba(7,7,7,.97);padding:18px 22px 26px;border-bottom:1px solid var(--line);display:none;backdrop-filter:blur(14px)}
   .menu.open{display:flex}
-  .menu a{padding:12px 14px}
-  .two,.split{grid-template-columns:1fr}
-  .visual{height:260px}
-  .kv{grid-template-columns:1fr}
+  .menu a{padding:14px 12px}
+  .menu a::after{display:none}
+  .menu a.pill{margin:10px 0 0;text-align:center}
+  section{padding:80px 0}
+  .box{padding:30px 24px}
+}
+@media (max-width:520px){
+  .brand .name{font-size:1.1rem;letter-spacing:.22em}
+  .hero .stat-row{gap:24px;flex-wrap:wrap}
+  .hero .cta .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -164,7 +247,10 @@ footer a{color:var(--gold-l);margin:0 6px}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#/home" id="brand">TGC<i>.</i> Marquee</a>
+    <a class="brand" href="#/home" id="brand">
+      <span class="mark">M</span>
+      <span class="name">MEHFIL</span>
+    </a>
     <button class="burger" id="burger" aria-label="Menu">☰</button>
     <nav class="menu" id="menu">
       <a href="#/home" data-r="home">Home</a>
@@ -182,11 +268,15 @@ footer a{color:var(--gold-l);margin:0 6px}
 <main id="app"></main>
 
 <footer>
-  <p><strong>TGC Wedding Hall & Marquee Platform</strong></p>
-  <p style="margin-top:8px">
-    <a href="#/home">Home</a><a href="#/halls">Halls</a><a href="#/packages">Packages</a><a href="#/gallery">Gallery</a><a href="master.html">Master Admin</a>
-  </p>
-  <p style="margin-top:12px;opacity:.7">&copy; 2026 Tamam huqooq mehfooz hain.</p>
+  <a class="brand" href="#/home">
+    <span class="mark">M</span>
+    <span class="name">MEHFIL</span>
+  </a>
+  <p style="margin-top:14px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;color:#c9bd9b">Shaadi ki shaan, ek mehfil mein</p>
+  <div class="links">
+    <a href="#/home">Home</a><a href="#/halls">Halls</a><a href="#/packages">Packages</a><a href="#/gallery">Gallery</a><a href="#/about">About</a><a href="master.html">Master Admin</a>
+  </div>
+  <div class="copy">&copy; 2026 MEHFIL · Tamam huqooq mehfooz hain</div>
 </footer>
 
 <div id="toasts"></div>
@@ -207,7 +297,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const money = n => "PKR " + Math.round(Number(n || 0)).toLocaleString();
 const fdate = d => d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Karachi" }) : "—";
 const imgUrl = p => p ? sb.storage.from("tenant-media").getPublicUrl(p).data.publicUrl : "";
-const slugOk = s => /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(s) && !["www","admin","app","api","dashboard","static","master"].includes(s);
+const slugOk = s => /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(s) && !["www","admin","app","api","dashboard","static","master","mehfil"].includes(s);
 
 function toast(msg, type = "ok") {
   const el = document.createElement("div");
@@ -217,7 +307,10 @@ function toast(msg, type = "ok") {
   setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 360); }, 3500);
 }
 
-const STATUS = { pending: ["warn", "Approval ka intezar"], approved: ["ok", "Approved"], suspended: ["bad", "Band hai"], rejected: ["bad", "Rejected"], confirmed: ["ok", "Confirmed"], completed: ["ok", "Completed"], cancelled: ["bad", "Cancelled"] };
+const STATUS = {
+  pending: ["warn", "Approval ka intezar"], approved: ["ok", "Approved"], suspended: ["bad", "Band hai"],
+  rejected: ["bad", "Rejected"], confirmed: ["ok", "Confirmed"], completed: ["ok", "Completed"], cancelled: ["bad", "Cancelled"]
+};
 const badge = s => { const [c, l] = STATUS[s] || ["warn", s]; return `<span class="badge ${c}">${l}</span>`; };
 
 /* ===================== TENANT (default marquee) ===================== */
@@ -234,16 +327,52 @@ async function getTenant() {
 const ROUTES = { home: vHome, about: vAbout, halls: vHalls, packages: vPackages, gallery: vGallery, owner: vOwner, login: vLogin };
 
 async function route() {
-  const name = (location.hash.replace(/^#\/?/, "") || "home");
+  const name = location.hash.replace(/^#\/?/, "") || "home";
   const view = ROUTES[name] || vHome;
   $$(".menu a[data-r]").forEach(a => a.classList.toggle("on", a.dataset.r === name));
   $("#menu").classList.remove("open");
-  $("#app").innerHTML = `<div class="wrap" style="padding:120px 22px"><div class="empty">Load ho raha hai...</div></div>`;
+  $("#app").innerHTML = `<div class="wrap" style="padding:160px 24px"><div class="empty">Load ho raha hai...</div></div>`;
   await view();
-  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  window.scrollTo({ top: 0, behavior: "auto" });
+  initReveal();
 }
 window.addEventListener("hashchange", route);
 $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
+
+/* sparkles in hero */
+function sparkles(box) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement("span");
+    s.className = "sparkle";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDelay = (Math.random() * 4) + "s";
+    s.style.animationDuration = (3 + Math.random() * 3) + "s";
+    box.appendChild(s);
+  }
+}
+
+/* scroll reveal */
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.style.opacity = 1; e.target.style.transform = "none"; io.unobserve(e.target); }
+}), { threshold: .1 }) : null;
+function initReveal() {
+  $$("#app .card, #app .stats div, #app .head, #app .gal figure").forEach((el, i) => {
+    if (!io) return;
+    el.style.opacity = 0;
+    el.style.transform = "translateY(30px)";
+    el.style.transition = `opacity .9s var(--ease) ${(i % 3) * .08}s, transform .9s var(--ease) ${(i % 3) * .08}s`;
+    io.observe(el);
+  });
+}
+
+/* ornament svg used on hero */
+const FLOURISH = `
+<svg class="flourish" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-20 230 C 220 60, 420 300, 720 150 S 1180 40, 1460 210"/>
+  <path class="thin" d="M-20 180 C 180 260, 360 60, 600 120 S 1000 280, 1200 120 S 1400 40, 1460 90"/>
+</svg>`;
 
 /* ===================== HOME ===================== */
 async function vHome() {
@@ -251,47 +380,78 @@ async function vHome() {
   const { data: halls } = t ? await sb.from("halls").select("*").eq("tenant_id", t.id).eq("is_published", true).eq("is_active", true).limit(3) : { data: [] };
   $("#app").innerHTML = `
     <section class="hero">
-      <div class="wrap">
-        <span class="eyebrow">Wedding Halls & Marquees</span>
-        <h1>Apki Khushi, <span>Hamara Aangan</span></h1>
-        <p>Shaadi, Walima, Mehndi aur har khaas taqreeb ke liye premium halls aur mukammal packages. Online dekhein aur booking request bhejein.</p>
-        <div class="cta">
-          <a class="btn gold" href="#/halls">Halls Dekhein</a>
-          <a class="btn outline" href="#/packages">Packages</a>
-          <a class="btn outline" href="#/login">User Login</a>
-          <a class="btn outline" href="#/owner">Owner Login</a>
+      <div class="hero-bg"></div>
+      <div class="sparkles" id="sp"></div>
+      ${FLOURISH}
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Premium Wedding Halls</span>
+          <h1><span class="gt">Shaadi ki</span><br/><em>Shaan</em> ek mehfil mein</h1>
+          <p class="lead">Halls, packages aur booking, sab ek jagah. Har taqreeb ke liye aalishan jagah, mukammal sajawat aur bepanah khidmat.</p>
+          <div class="cta">
+            <a class="btn gold" href="#/halls">Halls Dekhein</a>
+            <a class="btn line" href="#/packages">Packages</a>
+          </div>
+          <div class="stat-row">
+            <div><b>${halls?.length || 0}+</b><small>Halls</small></div>
+            <div><b>24/7</b><small>Support</small></div>
+            <div><b>100%</b><small>Online Booking</small></div>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="wrap">
-        <div class="head"><span class="kicker">Kyun TGC</span><h2>Ek jagah, sab kuch</h2><p>Halls, packages aur booking, sab ek platform par.</p></div>
-        <div class="grid three">
-          <div class="card feat"><div class="ic">⌂</div><h3>Premium Halls</h3><p>Har hall ki capacity, location aur facilities online dekhein.</p></div>
-          <div class="card feat"><div class="ic">✦</div><h3>Mukammal Packages</h3><p>Menu, decoration aur stage ke saath tayyar packages.</p></div>
-          <div class="card feat"><div class="ic">♡</div><h3>Aasan Booking</h3><p>Date check karein, request bhejein, aur owner se confirmation paayein.</p></div>
+        <div class="hero-art">
+          <div class="orb"></div><div class="orb two"></div>
+          <div class="big">MEHFIL<span>Apki khushi ka aangan</span></div>
         </div>
       </div>
     </section>
 
     <section class="alt">
       <div class="wrap">
-        <div class="head"><span class="kicker">Featured Halls</span><h2>${esc(t?.business_name || "Hamari Marquee")}</h2></div>
+        <div class="head">
+          <span class="kicker">Kyun MEHFIL</span>
+          <div class="rule"></div>
+          <h2>Ek jagah, <span class="gt">sab kuch</span></h2>
+          <p>Halls, packages aur booking ka mukammal nizaam, ek shandar platform par.</p>
+        </div>
+        <div class="grid three">
+          <div class="card feat"><div class="ic">◈</div><h3>Aalishan Halls</h3><p>Har hall ki capacity, location aur khoobiyan online dekhein.</p></div>
+          <div class="card feat"><div class="ic">✦</div><h3>Shahi Packages</h3><p>Menu, sajawat aur stage ke saath tayyar packages.</p></div>
+          <div class="card feat"><div class="ic">♛</div><h3>Aasan Booking</h3><p>Date check karein, request bhejein, aur confirmation paayein.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Featured Halls</span>
+          <div class="rule"></div>
+          <h2><span class="gt">${esc(t?.business_name || "Hamare Halls")}</span></h2>
+        </div>
         <div class="grid">${halls?.length ? halls.map(hallCard).join("") : `<div class="empty">Abhi koi hall publish nahi hua.</div>`}</div>
-        <div style="text-align:center;margin-top:34px"><a class="btn primary" href="#/halls">Tamam Halls Dekhein</a></div>
+        <div style="text-align:center;margin-top:50px"><a class="btn line" href="#/halls">Tamam Halls Dekhein</a></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <span class="kicker">Aaj hi shuru karein</span>
+        <h2 style="margin-top:14px">Apni <span class="gt">mehfil</span> ki taiyari karein</h2>
+        <p>Account banayein, date chunein, aur apni khushi ko shandar tareeqe se sajayein.</p>
+        <a class="btn gold" href="#/login">Account Banayein</a>
       </div>
     </section>`;
+  sparkles($("#sp"));
 }
 
 const hallCard = h => `
   <div class="card">
-    ${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imgUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div class="ph">🏛️</div>`}
+    ${h.image_paths?.[0] ? `<img class="thumb" src="${esc(imgUrl(h.image_paths[0]))}" alt="${esc(h.name)}" loading="lazy" />` : `<div class="ph">◈</div>`}
     <div class="cb">
       <h3>${esc(h.name)}</h3>
       <p>👥 ${h.guest_capacity} mehman tak${h.location ? " · 📍 " + esc(h.location) : ""}</p>
       <div>${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
-      <div class="price">${money(h.base_price)} <small>/ per head</small></div>
+      <div class="price">${money(h.base_price)} <small>/ PER HEAD</small></div>
     </div>
   </div>`;
 
@@ -307,11 +467,13 @@ async function vAbout() {
     halls = h.count || 0; pkgs = p.count || 0;
   }
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Humare Baare Mein</span>
-        <h1>${esc(t?.business_name || "TGC Marquee")}</h1>
-        <p>${esc(t?.tagline || "Shaadi aur khushi ke har lamhe ko yaadgar banana hi humara maqsad hai.")}</p>
+        <h1 style="margin-top:22px"><span class="gt">${esc(t?.business_name || "MEHFIL")}</span></h1>
+        <p class="lead" style="margin:0 auto;max-width:640px">${esc(t?.tagline || "Shaadi aur khushi ke har lamhe ko yaadgar banana hi humara maqsad hai.")}</p>
       </div>
     </section>
 
@@ -319,22 +481,25 @@ async function vAbout() {
       <div class="wrap split">
         <div>
           <span class="kicker">Hamari Kahani</span>
-          <h2>Aap ki khushi, hamari zimmedari</h2>
-          <p>${esc(t?.about || "Hum shaadi, walima, mehndi aur dusri taqreebat ke liye premium halls aur marquees faraham karte hain. Har event ke liye hamari team mukammal planning aur behtareen khidmat deti hai.")}</p>
-          <p>Hamare paas mukhtalif capacity ke halls hain, aur har package aap ki zaroorat ke mutabiq tayyar kiya ja sakta hai.</p>
+          <h2>Aap ki khushi, <span class="gt">hamari zimmedari</span></h2>
+          <p>${esc(t?.about || "Hum shaadi, walima, mehndi aur dusri taqreebat ke liye aalishan halls faraham karte hain. Har event ke liye hamari team mukammal planning aur behtareen khidmat deti hai.")}</p>
+          <p>Mukhtalif capacity ke halls, aur har package aap ki zaroorat ke mutabiq tayyar.</p>
           <div class="stats">
             <div><b>${halls}</b><small>Halls</small></div>
             <div><b>${pkgs}</b><small>Packages</small></div>
             <div><b>24/7</b><small>Support</small></div>
           </div>
         </div>
-        <div class="visual">${esc(t?.business_name || "TGC Marquee")}<br/>Apki khushi ka aangan</div>
+        <div class="visual">
+          <div class="vt gt">${esc((t?.business_name || "MEHFIL").toUpperCase())}</div>
+          <div class="vs">Apki khushi ka aangan</div>
+        </div>
       </div>
     </section>
 
     <section class="alt">
       <div class="wrap">
-        <div class="head"><span class="kicker">Contact</span><h2>Rabta Karein</h2></div>
+        <div class="head"><span class="kicker">Rabta</span><div class="rule"></div><h2>Rabta <span class="gt">Karein</span></h2></div>
         <div class="grid three">
           <div class="card feat"><div class="ic">☎</div><h3>Phone</h3><p>${esc(t?.phone || "—")}</p></div>
           <div class="card feat"><div class="ic">✉</div><h3>WhatsApp</h3><p>${esc(t?.whatsapp || "—")}</p></div>
@@ -350,22 +515,26 @@ async function vHalls() {
   const { data: halls } = t ? await sb.from("halls").select("*").eq("tenant_id", t.id).eq("is_published", true).eq("is_active", true).order("name") : { data: [] };
   const { data: all } = await sb.from("tenants_public").select("slug, business_name, tagline, address").order("business_name");
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Halls</span>
-        <h1>Wedding <span>Halls</span></h1>
-        <p>Apni pasand ka hall chunein, capacity aur facilities dekhein.</p>
+        <h1 style="margin-top:22px">Wedding <span class="gt">Halls</span></h1>
+        <p class="lead" style="margin:0 auto">Apni pasand ka hall chunein, capacity aur khoobiyan dekhein.</p>
       </div>
     </section>
+
     <section>
       <div class="wrap">
-        <div class="head"><span class="kicker">${esc(t?.business_name || "")}</span><h2>Available Halls</h2></div>
+        <div class="head"><span class="kicker">${esc(t?.business_name || "")}</span><div class="rule"></div><h2>Available <span class="gt">Halls</span></h2></div>
         <div class="grid">${halls?.length ? halls.map(hallCard).join("") : `<div class="empty">Abhi koi hall publish nahi hua.</div>`}</div>
       </div>
     </section>
+
     <section class="alt">
       <div class="wrap">
-        <div class="head"><span class="kicker">Marquees</span><h2>Dusri Marquees</h2><p>Kisi bhi marquee ki website par jaa kar us ke halls aur booking dekhein.</p></div>
+        <div class="head"><span class="kicker">Marquees</span><div class="rule"></div><h2>Dusri <span class="gt">Marquees</span></h2><p>Kisi bhi marquee ki website par jaa kar us ke halls aur booking dekhein.</p></div>
         <div class="grid three">
           ${(all || []).map(m => `
             <a class="card feat" href="marquee.html?t=${encodeURIComponent(m.slug)}">
@@ -380,15 +549,18 @@ async function vHalls() {
 async function vPackages() {
   const t = await getTenant();
   const { data: pkgs } = t ? await sb.from("packages").select("*").eq("tenant_id", t.id).eq("is_published", true).order("price") : { data: [] };
-  const list = (pkgs || []);
+  const list = pkgs || [];
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Packages</span>
-        <h1>Apna <span>Package</span> Chunein</h1>
-        <p>Bajat aur zaroorat ke mutabiq mukammal packages.</p>
+        <h1 style="margin-top:22px">Apna <span class="gt">Package</span> Chunein</h1>
+        <p class="lead" style="margin:0 auto">Bajat aur zaroorat ke mutabiq mukammal packages.</p>
       </div>
     </section>
+
     <section>
       <div class="wrap">
         <div class="grid three">
@@ -399,8 +571,9 @@ async function vPackages() {
               <div class="card pkg ${best ? "best" : ""}">
                 <h3>${esc(p.name)}</h3>
                 <div class="amt">${money(p.price)}</div>
+                <div class="per">Estimated package</div>
                 <ul>${items.map(x => `<li>${esc(x)}</li>`).join("") || "<li>Details jald shamil hongi</li>"}</ul>
-                <a class="btn ${best ? "gold" : "primary"} block" href="marquee.html?t=${encodeURIComponent(t?.slug || DEFAULT_TENANT)}">Booking ke liye</a>
+                <a class="btn ${best ? "gold" : "line"} block" href="marquee.html?t=${encodeURIComponent(t?.slug || DEFAULT_TENANT)}">Booking ke liye</a>
               </div>`;
           }).join("") : `<div class="empty">Abhi koi package publish nahi hua.</div>`}
         </div>
@@ -413,11 +586,13 @@ async function vGallery() {
   const t = await getTenant();
   const { data: items } = t ? await sb.from("gallery").select("*").eq("tenant_id", t.id).eq("is_published", true).order("sort_order") : { data: [] };
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Gallery</span>
-        <h1>Hamari <span>Tasveeren</span></h1>
-        <p>Hamare halls aur taqreeb ki khoobsurat yaadain.</p>
+        <h1 style="margin-top:22px">Hamari <span class="gt">Tasveeren</span></h1>
+        <p class="lead" style="margin:0 auto">Halls aur taqreebat ki khoobsurat yaadain.</p>
       </div>
     </section>
     <section>
@@ -427,9 +602,9 @@ async function vGallery() {
             <figure>
               ${g.storage_path
                 ? `<img src="${esc(imgUrl(g.storage_path))}" alt="${esc(g.caption || "")}" loading="lazy" />`
-                : `<div class="ph" style="height:220px">🎬</div>`}
+                : `<div class="ph" style="height:240px">▶</div>`}
               ${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}
-              ${g.external_url ? `<figcaption><a href="${esc(g.external_url)}" target="_blank" rel="noopener">Video dekhein →</a></figcaption>` : ""}
+              ${g.external_url ? `<figcaption><a href="${esc(g.external_url)}" target="_blank" rel="noopener" style="color:var(--gold-l)">Video dekhein →</a></figcaption>` : ""}
             </figure>`).join("") : `<div class="empty">Abhi koi tasveer nahi.</div>`}
         </div>
       </div>
@@ -451,7 +626,7 @@ function authBox(title, sub, role) {
         <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username" /></div>
         <div class="field"><label>Password (min 6)</label><input name="password" type="password" required autocomplete="current-password" /></div>
         <div class="msg" id="am"></div>
-        <button class="btn primary block" id="ab" type="submit">Login</button>
+        <button class="btn gold block" id="ab" type="submit">Login</button>
       </form>
     </div>`;
 }
@@ -500,7 +675,7 @@ function bindAuth() {
         return;
       }
     }
-    toast(mode === "login" ? "Welcome back!" : "Account ban gaya.");
+    toast(mode === "login" ? "Khush amdeed!" : "Account ban gaya.");
     route();
   });
 }
@@ -518,7 +693,7 @@ async function accountPanel() {
     tenant = data;
   }
   const head = `<h3>Aap ka account</h3><p class="sub">${esc(session.user.email)}</p>
-    <button class="btn ghost sm" id="lo" type="button">Logout</button>`;
+    <button class="btn dark sm" id="lo" type="button">Logout</button>`;
 
   if (p?.role === "master_admin") {
     return `<div class="box">${head}<div class="note">Aap Master Admin hain.</div>
@@ -531,35 +706,34 @@ async function accountPanel() {
         <div><small>Marquee</small><b>${esc(tenant.business_name)}</b></div>
         <div><small>Status</small>${badge(tenant.status)}</div>
       </div>
-      ${tenant.status !== "approved" ? `<div class="note">Aap ki marquee abhi TGC ki approval ka intezar kar rahi hai.</div>` : ""}
-      <a class="btn primary sm" href="marquee.html?t=${encodeURIComponent(tenant.slug)}#admin">Dashboard kholein</a>
+      ${tenant.status !== "approved" ? `<div class="note">Aap ki marquee abhi approval ka intezar kar rahi hai.</div>` : ""}
+      <a class="btn gold sm" href="marquee.html?t=${encodeURIComponent(tenant.slug)}#admin">Dashboard kholein</a>
     </div>`;
   }
 
-  // Customer
   const { data: bks } = await sb.from("bookings")
     .select("booking_no, event_start, status, estimated_total, guest_count")
     .order("event_start", { ascending: false });
 
   return `<div class="box">${head}
     <hr />
-    <h3 style="font-size:1.15rem">Meri Bookings</h3>
+    <h3 style="font-size:1.25rem">Meri Bookings</h3>
     ${bks?.length ? `<div class="tw"><table>
       <thead><tr><th>No.</th><th>Date</th><th>Guests</th><th>Total</th><th>Status</th></tr></thead>
       <tbody>${bks.map(b => `<tr>
         <td><b>${esc(b.booking_no)}</b></td><td>${fdate(b.event_start)}</td>
         <td>${b.guest_count}</td><td>${money(b.estimated_total)}</td><td>${badge(b.status)}</td>
-      </tr>`).join("")}</tbody></table></div>` : `<div class="empty" style="padding:14px">Abhi koi booking nahi.</div>`}
+      </tr>`).join("")}</tbody></table></div>` : `<div class="empty" style="padding:16px">Abhi koi booking nahi.</div>`}
     <hr />
-    <h3 style="font-size:1.15rem">Apni Marquee Register Karein</h3>
-    <p class="sub">Marquee ke malik hain to yahan register karein. Approval ke baad dashboard khul jayega.</p>
+    <h3 style="font-size:1.25rem">Apni Marquee Register Karein</h3>
+    <p class="sub" style="margin-top:6px">Marquee ke malik hain to yahan register karein. Approval ke baad dashboard khul jayega.</p>
     <form id="rf" novalidate>
       <div class="field"><label>Marquee ka naam</label><input name="business_name" required /></div>
       <div class="field"><label>Website address (jaise: royal)</label><input name="slug" required /></div>
       <div class="field"><label>Phone</label><input name="phone" /></div>
       <div class="field"><label>Address</label><input name="address" /></div>
       <div class="msg" id="rm"></div>
-      <button class="btn primary" id="rb" type="submit">Marquee register karein</button>
+      <button class="btn gold" id="rb" type="submit">Marquee register karein</button>
     </form>
   </div>`;
 }
@@ -596,13 +770,14 @@ document.addEventListener("submit", async e => {
 /* ===================== OWNER LOGIN ===================== */
 async function vOwner() {
   const panel = await accountPanel();
-  const isOwner = panel && panel.includes("Dashboard kholein");
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Owner Portal</span>
-        <h1>Marquee <span>Owner</span> Login</h1>
-        <p>Apni marquee ka dashboard, bookings aur payments yahan se manage karein.</p>
+        <h1 style="margin-top:22px">Marquee <span class="gt">Owner</span> Login</h1>
+        <p class="lead" style="margin:0 auto">Apni marquee ka dashboard, bookings aur payments yahan se manage karein.</p>
       </div>
     </section>
     <section>
@@ -610,9 +785,9 @@ async function vOwner() {
         ${panel ? panel : authBox("Owner Login", "Owner account se login karein.", "owner")}
         <div class="box">
           <h3>Owner ke liye</h3>
-          <p class="sub">Aap ke paas abhi account nahi hai?</p>
+          <p class="sub">Account abhi nahi hai?</p>
           <div class="note">Pehle "User Login" par naya account banayein, phir wahin se apni marquee register karein. Approval ke baad yahi dashboard khul jayega.</div>
-          <a class="btn ghost sm" href="#/login">User Login par jayein</a>
+          <a class="btn line sm" href="#/login">User Login par jayein</a>
         </div>
       </div>
     </section>`;
@@ -623,11 +798,13 @@ async function vOwner() {
 async function vLogin() {
   const panel = await accountPanel();
   $("#app").innerHTML = `
-    <section class="hero small">
-      <div class="wrap">
+    <section class="hero" style="min-height:auto;padding:110px 0 90px">
+      <div class="hero-bg"></div>
+      ${FLOURISH}
+      <div class="wrap" style="text-align:center;position:relative">
         <span class="eyebrow">Customer & Owner</span>
-        <h1>User <span>Login</span></h1>
-        <p>Account banayein, booking karein, ya apni marquee register karein.</p>
+        <h1 style="margin-top:22px">User <span class="gt">Login</span></h1>
+        <p class="lead" style="margin:0 auto">Account banayein, booking karein, ya apni marquee register karein.</p>
       </div>
     </section>
     <section>
@@ -635,12 +812,12 @@ async function vLogin() {
         ${panel ? panel : authBox("User Login", "Customer ya marquee owner, dono yahin se login karte hain.", "user")}
         <div class="box">
           <h3>Ye kaise kaam karta hai</h3>
-          <p class="sub">Customer, halls dekh kar booking request bhejta hai. Marquee owner, register karke apna dashboard paata hai.</p>
+          <p class="sub">Customer halls dekh kar booking request bhejta hai. Marquee owner register karke apna dashboard paata hai.</p>
           <div class="kv">
             <div><small>Customer</small><b>Halls dekhein, booking karein</b></div>
             <div><small>Marquee Owner</small><b>Register karein, dashboard paayein</b></div>
           </div>
-          <a class="btn ghost sm" href="#/owner">Owner Login</a>
+          <a class="btn line sm" href="#/owner">Owner Login</a>
         </div>
       </div>
     </section>`;
