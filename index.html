@@ -3,651 +3,224 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>TGC Wedding Hall & Marquee</title>
+<title>TGC Master Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <style>
-/* =====================================================================
-   DESIGN TOKENS
-   ===================================================================== */
-:root{
-  --em:#0b4d3b; --em-d:#062a21; --em-l:#16775a;
-  --gold:#c9a227; --gold-l:#ecd58b; --gold-soft:rgba(201,162,39,.14);
-  --cream:#fbf9f4; --ink:#17221e; --mute:#6f7a75; --line:#ebe5d4;
-  --white:#ffffff; --ok:#1f7a48; --warn:#b07a12; --bad:#b03a2e;
-  --r:18px; --r-sm:12px;
-  --sh-sm:0 2px 8px rgba(6,42,33,.06);
-  --sh:0 18px 40px -18px rgba(6,42,33,.28);
-  --sh-lg:0 30px 70px -25px rgba(6,42,33,.45);
-  --ease:cubic-bezier(.2,.7,.2,1);
-  --spring:cubic-bezier(.34,1.56,.64,1);
-}
-
+:root{--em:#0b4d3b;--em-d:#062a21;--em-l:#16775a;--gold:#c9a227;--gold-l:#ecd58b;--gold-soft:rgba(201,162,39,.14);--cream:#f6f4ee;--ink:#17221e;--mute:#6f7a75;--line:#e6e0cd;--ok:#1f7a48;--warn:#b07a12;--bad:#b03a2e;--blue:#2a5d9c;--r:16px;--sh:0 14px 34px -18px rgba(6,42,33,.28);--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3,h4{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em}
-img{max-width:100%;display:block}
-button,input,select,textarea{font-family:inherit}
+body{font-family:Inter,system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;color:var(--em)}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
 .hidden{display:none!important}
 .muted{color:var(--mute)}
-.page-enter{animation:fadeIn .5s var(--ease) both}
-
-/* =====================================================================
-   KEYFRAMES
-   ===================================================================== */
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
-@keyframes zoomSlow{from{transform:scale(1.08)}to{transform:scale(1)}}
-@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(8deg)}}
-@keyframes shimmer{0%{background-position:-600px 0}100%{background-position:600px 0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes grow{from{height:0}to{height:var(--h)}}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(201,162,39,.0),0 24px 60px -20px rgba(11,77,59,.5)}50%{box-shadow:0 0 0 6px rgba(201,162,39,.12),0 30px 70px -20px rgba(11,77,59,.6)}}
-@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
-@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(201,162,39,.6)}70%{box-shadow:0 0 0 10px rgba(201,162,39,0)}100%{box-shadow:0 0 0 0 rgba(201,162,39,0)}}
-@keyframes rise{from{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.6}to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
-@keyframes scrollDot{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
-
-/* =====================================================================
-   REVEAL ON SCROLL
-   ===================================================================== */
-.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
-.reveal.in{opacity:1;transform:none}
-
-/* =====================================================================
-   BUTTONS
-   ===================================================================== */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 28px;border-radius:999px;font-weight:600;font-size:.95rem;border:none;cursor:pointer;text-decoration:none;transition:transform .35s var(--spring),box-shadow .35s var(--ease),background .3s,color .3s;overflow:hidden;white-space:nowrap}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
-.btn:hover::after{transform:translateX(120%)}
-.btn:hover{transform:translateY(-3px);box-shadow:var(--sh)}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
-.btn:disabled::after{display:none}
-.btn-gold{background:linear-gradient(135deg,var(--gold),#e0b84a);color:var(--em-d)}
-.btn-gold:hover{box-shadow:0 14px 34px -10px rgba(201,162,39,.7)}
-.btn-em{background:linear-gradient(135deg,var(--em),var(--em-l));color:#fff}
-.btn-em:hover{box-shadow:0 14px 34px -10px rgba(11,77,59,.6)}
-.btn-glass{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.35);backdrop-filter:blur(8px)}
-.btn-glass:hover{background:rgba(255,255,255,.16);border-color:var(--gold-l)}
-.btn-soft{background:var(--gold-soft);color:var(--em)}
-.btn-soft:hover{background:rgba(201,162,39,.25)}
-.btn-danger{background:#fbe9e7;color:var(--bad)}
-.btn-danger:hover{background:#f7d5d0}
-.btn-block{width:100%}
-.btn-sm{padding:7px 14px;font-size:.8rem}
-.btn-sm:hover{transform:translateY(-1px)}
-.btn.loading{color:transparent!important;pointer-events:none}
-.btn.loading::before{content:"";position:absolute;width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite;color:#fff}
-
-/* =====================================================================
-   PUBLIC HEADER
-   ===================================================================== */
-.topbar{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .4s var(--ease),box-shadow .4s var(--ease),padding .4s var(--ease),backdrop-filter .4s;padding:18px 0;animation:fadeDown .8s var(--ease) both}
-.topbar.scrolled{background:rgba(255,255,255,.82);backdrop-filter:blur(14px) saturate(160%);box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(6,42,33,.25);padding:12px 0}
-.nav{max-width:1200px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.brand{font-family:"Playfair Display",serif;font-weight:700;font-size:1.45rem;letter-spacing:.5px;color:#fff;text-decoration:none;transition:color .4s}
-.topbar.scrolled .brand{color:var(--em)}
+.brand{font-family:"Playfair Display",serif;font-weight:700;font-size:1.2rem;color:#fff;letter-spacing:.3px}
 .brand i{font-style:normal;color:var(--gold)}
-.nav-links{display:flex;gap:6px;list-style:none;align-items:center}
-.nav-links a{position:relative;display:block;padding:8px 14px;color:rgba(255,255,255,.92);text-decoration:none;font-weight:500;font-size:.93rem;transition:color .3s}
-.topbar.scrolled .nav-links a{color:var(--ink)}
-.nav-links a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--gold);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
-.nav-links a:hover{color:var(--gold)}
-.nav-links a:hover::after{transform:scaleX(1)}
-.owner-link{border:1.5px solid var(--gold);border-radius:999px;padding:7px 16px!important;margin-left:6px}
-.owner-link::after{display:none!important}
-.owner-link:hover{background:var(--gold);color:var(--em-d)!important}
-.menu-btn{display:none;background:none;border:none;width:42px;height:42px;border-radius:12px;cursor:pointer;color:#fff;font-size:1.3rem;transition:background .3s}
-.topbar.scrolled .menu-btn{color:var(--em)}
-.menu-btn:hover{background:rgba(255,255,255,.12)}
 
-/* =====================================================================
-   HERO
-   ===================================================================== */
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;isolation:isolate}
-.hero-img{position:absolute;inset:-4%;z-index:-3;background:url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80") center/cover;animation:zoomSlow 14s var(--ease) both;transform:translate(var(--px,0),var(--py,0));transition:transform .4s linear}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 90% at 50% 0%,rgba(6,42,33,.35),rgba(6,42,33,.92)),linear-gradient(180deg,rgba(6,42,33,.2),rgba(6,42,33,.85))}
-.petals{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.petal{position:absolute;bottom:-40px;width:10px;height:14px;border-radius:70% 0 70% 0;background:linear-gradient(135deg,var(--gold-l),var(--gold));opacity:.5;animation:rise linear infinite}
-.hero-inner{max-width:880px;padding:140px 22px 120px}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;border:1px solid rgba(236,213,139,.45);background:rgba(255,255,255,.06);backdrop-filter:blur(6px);font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-l);animation:fadeUp .9s var(--ease) .1s both}
-.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulseDot 2s infinite}
-.hero h1{font-size:clamp(2.6rem,6.4vw,5rem);line-height:1.08;margin:22px 0 18px;font-weight:700}
-.hero h1 .line{display:block;overflow:hidden}
-.hero h1 .line span{display:inline-block;animation:fadeUp 1s var(--ease) both}
-.hero h1 .line:nth-child(2) span{animation-delay:.15s;color:var(--gold-l);font-style:italic;font-weight:500}
-.hero p.lead{max-width:600px;margin:0 auto 36px;font-size:clamp(1rem,1.6vw,1.15rem);color:rgba(255,255,255,.86);animation:fadeUp 1s var(--ease) .35s both}
-.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s var(--ease) .5s both}
-.scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.5);border-radius:20px;animation:fadeIn 1s 1s both}
-.scroll-cue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold-l);animation:scrollDot 1.8s var(--ease) infinite}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes grow{from{height:0}to{height:var(--h)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
 
-/* =====================================================================
-   SECTIONS
-   ===================================================================== */
-section{position:relative;padding:110px 22px}
-.container{max-width:1200px;margin:auto}
-.sec-head{text-align:center;max-width:640px;margin:0 auto 56px}
-.kicker{display:inline-block;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:12px}
-.sec-head h2{font-size:clamp(2rem,4vw,2.9rem);color:var(--em);line-height:1.15}
-.sec-head p{color:var(--mute);margin-top:14px;font-size:1.02rem}
-.divider{width:64px;height:3px;margin:20px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%;animation:gradientMove 4s linear infinite}
-.sec-alt{background:#fff}
+/* ---------- login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(-45deg,var(--em-d),var(--em),#0f5e48,var(--em-d));background-size:300% 300%;animation:bg 14s ease infinite}
+@keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:22px;padding:40px 34px;box-shadow:0 30px 70px -20px rgba(0,0,0,.4);animation:fadeUp .6s var(--ease) both}
+.login-card .lb{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:700;color:var(--em);text-align:center}
+.login-card .lb i{font-style:normal;color:var(--gold)}
+.login-card p{text-align:center;color:var(--mute);margin:6px 0 24px}
 
-/* =====================================================================
-   HALL CARDS (multi photo slider)
-   ===================================================================== */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:30px}
-.hall{position:relative;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh-sm);transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
-.hall:hover{transform:translateY(-10px);box-shadow:var(--sh-lg)}
-.hall .media{position:relative;height:240px;overflow:hidden}
-.hall .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s var(--ease),transform 1.2s var(--ease)}
-.hall .media img.on{opacity:1}
-.hall:hover .media img.on{transform:scale(1.08)}
-.ph{display:flex;align-items:center;justify-content:center;font-size:3rem;background:linear-gradient(135deg,#e7efe9,#f5ecd0)}
-.hall .media .ph{position:absolute;inset:0}
-.hall .media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(6,42,33,.55));opacity:.7;transition:opacity .6s;pointer-events:none}
-.hall:hover .media::after{opacity:1}
-.price-badge{position:absolute;left:16px;bottom:16px;z-index:2;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--em);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.92rem;box-shadow:var(--sh-sm);transition:transform .5s var(--spring)}
-.hall:hover .price-badge{transform:translateY(-4px)}
-.slide-btn{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.92);color:var(--em);font-size:1.4rem;line-height:1;cursor:pointer;box-shadow:var(--sh-sm);transition:transform .3s var(--spring),background .3s}
-.slide-btn:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
-.slide-btn.prev{left:12px}
-.slide-btn.next{right:12px}
-.dots{position:absolute;top:12px;right:14px;z-index:3;display:flex;gap:5px}
-.dots i{display:block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s,transform .3s}
-.dots i.on{background:var(--gold-l);transform:scale(1.3)}
-.hall .body{padding:24px}
-.hall h3{font-size:1.35rem;color:var(--em);margin-bottom:6px}
-.hall .meta{color:var(--mute);font-size:.92rem;display:flex;gap:14px;flex-wrap:wrap}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.tag{font-size:.76rem;padding:5px 11px;border-radius:999px;background:var(--gold-soft);color:var(--em);font-weight:500}
-.empty-state{grid-column:1/-1;text-align:center;padding:50px 20px;background:#fff;border-radius:var(--r);border:1px dashed var(--line);color:var(--mute)}
+/* ---------- app shell ---------- */
+#app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;animation:fadeIn .4s both}
+.side{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--em-d),#0a3a2d);color:#c9d8d1;padding:24px 16px;display:flex;flex-direction:column}
+.side .brand{display:block;padding:0 10px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+.side .tag{display:inline-block;margin:6px 10px 16px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-l);border:1px solid rgba(236,213,139,.35);padding:3px 10px;border-radius:999px}
+#nav{display:flex;flex-direction:column;gap:3px;flex:1}
+#nav button{display:flex;align-items:center;gap:12px;background:none;border:none;color:#c9d8d1;text-align:left;padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:500;transition:background .25s,color .25s,transform .25s var(--ease)}
+#nav button span{width:20px;text-align:center}
+#nav button:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(3px)}
+#nav button.active{background:linear-gradient(90deg,rgba(201,162,39,.25),rgba(201,162,39,.05));color:var(--gold-l)}
+.side-foot{border-top:1px solid rgba(255,255,255,.08);padding-top:14px;font-size:.82rem}
+.side-foot .who{word-break:break-all;margin-bottom:10px;color:#9fb5ac}
+.main{padding:30px 34px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.top .crumb{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.top h2{font-size:1.9rem;margin-top:2px}
+.view{animation:fadeUp .5s var(--ease) both}
 
-/* =====================================================================
-   PACKAGES
-   ===================================================================== */
-.pkg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;align-items:stretch}
-.pkg{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:40px 30px;text-align:center;transition:transform .6s var(--ease),box-shadow .6s var(--ease),border-color .4s;display:flex;flex-direction:column}
-.pkg:hover{transform:translateY(-10px);box-shadow:var(--sh-lg);border-color:var(--gold-l)}
-.pkg h3{font-size:1.45rem;color:var(--em)}
-.pkg .amount{font-family:"Playfair Display",serif;font-size:2.4rem;font-weight:700;color:var(--gold);margin:14px 0 6px}
-.pkg .per{font-size:.85rem;color:var(--mute);margin-bottom:22px}
-.pkg ul{list-style:none;margin:0 0 28px;text-align:left;flex:1}
-.pkg li{position:relative;padding:11px 0 11px 30px;border-bottom:1px dashed var(--line);font-size:.95rem;opacity:0;transform:translateX(-10px);animation:listIn .6s var(--ease) forwards;animation-delay:var(--d,0s)}
-@keyframes listIn{to{opacity:1;transform:none}}
-.pkg li::before{content:"";position:absolute;left:2px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--gold-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a227' stroke-width='3'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E") center/10px no-repeat}
-.pkg.featured{background:linear-gradient(160deg,var(--em),var(--em-d));color:#fff;border-color:transparent;animation:glow 3.5s ease-in-out infinite}
-.pkg.featured h3{color:#fff}
-.pkg.featured .amount{color:var(--gold-l)}
-.pkg.featured .per{color:rgba(255,255,255,.7)}
-.pkg.featured li{border-color:rgba(255,255,255,.18)}
-.pkg.featured li::before{background-color:rgba(255,255,255,.12)}
-.ribbon{position:absolute;top:18px;right:-40px;transform:rotate(40deg);background:var(--gold);color:var(--em-d);font-size:.72rem;font-weight:700;letter-spacing:.12em;padding:6px 48px;text-transform:uppercase}
-
-/* =====================================================================
-   BOOKING
-   ===================================================================== */
-.booking-wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:start}
-.info-card{position:sticky;top:110px;background:linear-gradient(160deg,var(--em),var(--em-d));color:#fff;border-radius:var(--r);padding:40px 34px;overflow:hidden;box-shadow:var(--sh-lg)}
-.info-card::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;bottom:-80px;background:radial-gradient(circle,rgba(236,213,139,.35),transparent 70%);animation:float 9s ease-in-out infinite}
-.info-card h3{font-size:1.7rem;margin-bottom:18px}
-.steps{list-style:none;counter-reset:s}
-.steps li{position:relative;padding:14px 0 14px 58px;color:rgba(255,255,255,.9);font-size:.95rem}
-.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:10px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(236,213,139,.4);color:var(--gold-l);font-weight:700}
-.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:50px;bottom:-8px;width:1px;background:linear-gradient(var(--gold-l),transparent)}
-.form-card{background:#fff;border-radius:var(--r);padding:36px;box-shadow:var(--sh);border:1px solid rgba(201,162,39,.12)}
-.progress{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:8px}
-.progress span{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--em-l));transition:width .6s var(--ease)}
-.progress-txt{font-size:.8rem;color:var(--mute);margin-bottom:24px;text-align:right}
-.auth-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--gold-soft);border-radius:var(--r-sm);padding:14px 18px;margin-bottom:24px;font-size:.92rem}
-.auth-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%}
-.auth-form input{padding:11px 14px;border:1.5px solid var(--line);border-radius:var(--r-sm);background:#fcfbf7;font-size:.9rem}
-.auth-form input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
-.field{display:flex;flex-direction:column;margin-bottom:18px;position:relative}
-.field label{font-size:.82rem;font-weight:600;color:var(--em);margin-bottom:7px;letter-spacing:.02em}
-.field input,.field select,.field textarea{width:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:var(--r-sm);font-size:.95rem;background:#fcfbf7;color:var(--ink);transition:border-color .3s,box-shadow .3s,background .3s,transform .3s var(--ease)}
-.field input[type=file]{padding:11px 14px;background:#fff;cursor:pointer}
-.field input:hover,.field select:hover,.field textarea:hover{border-color:#d9cfb0}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
-.field textarea{min-height:90px;resize:vertical}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.error{color:var(--bad);font-size:.82rem;margin-top:6px;animation:fadeIn .3s both}
-.error:empty{display:none}
-.hint{font-size:.84rem;margin-top:8px;min-height:18px;transition:color .3s}
-.estimate{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#f6efd9,#fbf7ea);color:var(--em);padding:16px 20px;border-radius:var(--r-sm);margin-bottom:22px;font-weight:600;border:1px solid rgba(201,162,39,.25)}
-.estimate b{font-family:"Playfair Display",serif;font-size:1.35rem;color:var(--gold);transition:transform .3s var(--spring)}
-.estimate b.bump{transform:scale(1.12)}
-.status{margin-top:18px;padding:18px;border-radius:var(--r-sm);font-size:.95rem;display:flex;gap:14px;align-items:flex-start;animation:pop .5s var(--ease) both}
-.status.ok{background:#e8f5ec;color:var(--ok)}
-.status.bad{background:#fbe9e7;color:var(--bad)}
-.check{flex-shrink:0;width:34px;height:34px}
-.check circle{stroke:var(--ok);stroke-width:2;fill:none;stroke-dasharray:110;stroke-dashoffset:110;animation:draw .7s var(--ease) forwards}
-.check path{stroke:var(--ok);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .6s var(--ease) forwards}
-.shake{animation:shake .5s var(--ease)}
-
-/* =====================================================================
-   CONTACT
-   ===================================================================== */
-.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
-.c-card{background:#fff;border-radius:var(--r);padding:34px 26px;text-align:center;box-shadow:var(--sh-sm);transition:transform .5s var(--ease),box-shadow .5s;border:1px solid var(--line)}
-.c-card:hover{transform:translateY(-6px);box-shadow:var(--sh)}
-.c-card .ic{width:58px;height:58px;margin:0 auto 16px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--em),var(--em-l));color:var(--gold-l);font-size:1.4rem;box-shadow:0 12px 24px -10px rgba(11,77,59,.6)}
-.c-card h4{color:var(--em);margin-bottom:6px;font-size:1.1rem}
-.c-card p{color:var(--mute)}
-
-/* =====================================================================
-   FOOTER
-   ===================================================================== */
-footer{background:var(--em-d);color:#c9d8d1;padding:50px 22px 30px;text-align:center;font-size:.9rem}
-footer .brand{color:var(--gold-l);font-size:1.3rem;display:inline-block;margin-bottom:8px}
-footer a{color:var(--gold-l);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .3s}
-footer a:hover{border-color:var(--gold-l)}
-footer .copy{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.5);font-size:.82rem}
-
-/* =====================================================================
-   OWNER LOGIN (split screen)
-   ===================================================================== */
-.login-wrap{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;animation:fadeIn .6s var(--ease) both}
-.login-art{position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:60px;background:linear-gradient(-45deg,var(--em-d),var(--em),#0f5e48,var(--em-d));background-size:300% 300%;animation:gradientMove 14s ease infinite}
-.login-art h2{font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.1;margin:18px 0 16px;animation:fadeUp 1s var(--ease) .2s both}
-.login-art p{color:rgba(255,255,255,.8);max-width:460px;animation:fadeUp 1s var(--ease) .35s both}
-.login-art .ring{position:absolute;border-radius:50%;border:1px solid rgba(236,213,139,.25);animation:float 12s ease-in-out infinite}
-.login-form-side{display:flex;align-items:center;justify-content:center;padding:40px 24px;background:var(--cream)}
-.login-card{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:44px 38px;box-shadow:var(--sh-lg);animation:pop .7s var(--ease) .15s both}
-.login-card h3{color:var(--em);font-size:1.7rem;margin-bottom:6px}
-.login-card .sub{color:var(--mute);margin-bottom:28px;font-size:.93rem}
-.back-link{display:block;text-align:center;margin-top:18px;color:var(--em);font-size:.9rem;text-decoration:none;font-weight:500}
-.back-link:hover{color:var(--gold)}
-
-/* =====================================================================
-   ADMIN SHELL
-   ===================================================================== */
-.admin{display:grid;grid-template-columns:260px 1fr;min-height:100vh;animation:fadeIn .5s var(--ease) both}
-.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--em-d),#0a3a2d);color:#c9d8d1;padding:26px 18px;display:flex;flex-direction:column}
-.sidebar .brand{color:#fff;font-size:1.2rem;padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sidebar nav{display:flex;flex-direction:column;gap:4px;flex:1}
-.sidebar nav button{position:relative;display:flex;align-items:center;gap:12px;background:none;border:none;color:#c9d8d1;text-align:left;padding:12px 16px;border-radius:12px;cursor:pointer;font-size:.93rem;font-weight:500;transition:background .3s,color .3s,transform .3s var(--ease)}
-.sidebar nav button .ico{font-size:1.05rem;width:22px;text-align:center;transition:transform .4s var(--spring)}
-.sidebar nav button:hover{background:rgba(255,255,255,.07);color:#fff;transform:translateX(4px)}
-.sidebar nav button:hover .ico{transform:scale(1.15)}
-.sidebar nav button.active{background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.05));color:var(--gold-l)}
-.sidebar nav button.active::before{content:"";position:absolute;left:-18px;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--gold);box-shadow:0 0 14px var(--gold)}
-.side-foot{display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
-.side-foot a{color:var(--gold-l);font-size:.88rem;text-decoration:none;padding:4px 10px}
-.side-foot a:hover{color:#fff}
-.admin-main{padding:34px 36px;min-width:0}
-.admin-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:14px;flex-wrap:wrap;animation:fadeUp .6s var(--ease) both}
-.admin-top .crumb{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.admin-top h2{font-size:2rem;color:var(--em);margin-top:4px}
-.owner-chip{display:flex;align-items:center;gap:10px;background:#fff;padding:8px 16px 8px 8px;border-radius:999px;box-shadow:var(--sh-sm);font-size:.88rem;color:var(--mute)}
-.owner-chip .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-l));color:var(--em-d);display:flex;align-items:center;justify-content:center;font-weight:700}
-.warn-bar{background:linear-gradient(90deg,#fdf3d8,#fbeeca);color:var(--warn);padding:14px 18px;border-radius:var(--r-sm);margin-bottom:22px;font-size:.92rem;border-left:4px solid var(--gold);animation:fadeUp .5s var(--ease) both}
-.view{animation:fadeUp .6s var(--ease) both}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:24px}
-.stat{position:relative;background:#fff;border-radius:var(--r);padding:22px 22px 20px;box-shadow:var(--sh-sm);border:1px solid var(--line);overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s;animation:fadeUp .7s var(--ease) both;animation-delay:var(--d,0s)}
-.stat:hover{transform:translateY(-5px);box-shadow:var(--sh)}
-.stat::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--gold-soft),transparent 70%)}
-.stat small{color:var(--mute);font-size:.8rem;font-weight:500;letter-spacing:.02em;position:relative}
-.stat strong{display:block;font-family:"Playfair Display",serif;font-size:1.65rem;color:var(--em);margin-top:6px;position:relative;font-variant-numeric:tabular-nums}
-.stat.accent{background:linear-gradient(135deg,var(--em),var(--em-l));border-color:transparent}
-.stat.accent small,.stat.accent strong{color:#fff}
-.stat.accent::before{background:radial-gradient(circle,rgba(236,213,139,.3),transparent 70%)}
-
-/* panels */
-.panel{background:#fff;border-radius:var(--r);padding:26px;box-shadow:var(--sh-sm);border:1px solid var(--line);margin-bottom:24px;animation:fadeUp .7s var(--ease) both;animation-delay:var(--d,0s)}
-.panel h3{color:var(--em);font-size:1.2rem;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.table-wrap{overflow-x:auto;border-radius:var(--r-sm)}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:.9rem}
-th,td{text-align:left;padding:14px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{color:var(--mute);font-weight:600;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;background:#faf7ef;white-space:nowrap;position:sticky;top:0}
-tbody tr{transition:background .25s}
+/* ---------- components ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;box-shadow:0 2px 8px rgba(6,42,33,.05);position:relative;overflow:hidden;animation:fadeUp .5s var(--ease) both;animation-delay:var(--d,0s);transition:transform .4s var(--ease),box-shadow .4s}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.kpi small{color:var(--mute);font-size:.78rem;font-weight:500}
+.kpi b{display:block;font-family:"Playfair Display",serif;font-size:1.55rem;color:var(--em);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.dark{background:linear-gradient(135deg,var(--em),var(--em-l));border-color:transparent}
+.kpi.dark small,.kpi.dark b{color:#fff}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-bottom:22px;box-shadow:0 2px 8px rgba(6,42,33,.05);animation:fadeUp .5s var(--ease) both;animation-delay:var(--d,0s)}
+.panel h3{font-size:1.15rem;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);background:#faf8f2;white-space:nowrap;font-weight:600}
+tbody tr{transition:background .2s;animation:fadeUp .4s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 tbody tr:hover{background:#fbf9f2}
-tbody tr{animation:fadeUp .5s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
-.thumb{width:60px;height:44px;object-fit:cover;border-radius:10px;background:#eee}
-.empty{text-align:center;color:var(--mute);padding:40px 10px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:.76rem;font-weight:600;white-space:nowrap}
+td small{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:32px 10px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap}
 .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.badge.pending{background:#fdf3d8;color:var(--warn)}
-.badge.confirmed{background:#e3f3e8;color:var(--ok)}
-.badge.completed{background:#e4eefb;color:#2a5d9c}
-.badge.rejected,.badge.cancelled{background:#fbe9e7;color:var(--bad)}
-.badge.published{background:#e3f3e8;color:var(--ok)}
-.badge.hidden{background:#f1efe8;color:var(--mute)}
+.badge.ok{background:#e3f3e8;color:var(--ok)}
+.badge.warn{background:#fdf3d8;color:var(--warn)}
+.badge.bad{background:#fbe9e7;color:var(--bad)}
+.badge.info{background:#e4eefb;color:var(--blue)}
+.badge.off{background:#f1efe8;color:var(--mute)}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:999px;border:none;font-weight:600;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,background .25s;position:relative}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(6,42,33,.5)}
+.btn:active{transform:scale(.98)}
+.btn.sm{padding:6px 12px;font-size:.78rem}
+.btn.primary{background:linear-gradient(135deg,var(--em),var(--em-l));color:#fff}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#e0b84a);color:var(--em-d)}
+.btn.ghost{background:#f1ede0;color:var(--em)}
+.btn.danger{background:#fbe9e7;color:var(--bad)}
+.btn.loading{color:transparent!important;pointer-events:none}
+.btn.loading::after{content:"";position:absolute;width:16px;height:16px;border:2.5px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.btn.block{width:100%}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+select,input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input.search{padding:10px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);transition:border-color .25s,box-shadow .25s}
+input.search{min-width:260px}
+select:focus,input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+.field{display:flex;flex-direction:column;margin-bottom:14px}
+.field label{font-size:.8rem;font-weight:600;color:var(--em);margin-bottom:6px}
+.field input,.field select{width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check{display:flex;align-items:center;gap:8px;margin:4px 0 16px;font-size:.9rem}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.plan h3{margin-bottom:2px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.kv small{display:block;color:var(--mute);font-size:.76rem}
+.kv b{font-weight:600}
+.link{color:var(--em);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold)}
+.err{color:var(--bad);font-size:.88rem;min-height:20px;margin-top:4px}
+.mact{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:230px;padding-top:28px;border-bottom:1px solid var(--line)}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bar{--h:4%;width:100%;max-width:58px;height:var(--h);min-height:4px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--gold-l),var(--gold) 40%,var(--em-l));position:relative;animation:grow 1s var(--ease) both;animation-delay:var(--d,0s)}
+.bar span{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.66rem;white-space:nowrap;color:var(--em);font-weight:600}
+.bcol small{margin-top:8px;color:var(--mute);font-size:.74rem}
+.act-list{list-style:none}
+.act-list li{padding:11px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px}
+.act-list li:last-child{border-bottom:none}
+.act-list small{color:var(--mute)}
 
-/* photo picker in hall form */
-.thumbs{display:flex;gap:10px;flex-wrap:wrap}
-.thumb-pick{width:104px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;font-size:.78rem;text-align:center}
-.thumb-pick img{width:100%;height:68px;object-fit:cover}
-.thumb-pick span{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;color:var(--bad);cursor:pointer;font-weight:500}
-.thumb-pick input{accent-color:var(--bad)}
-
-/* charts */
-.bars{display:flex;align-items:flex-end;gap:16px;height:240px;padding-top:30px;border-bottom:1px solid var(--line)}
-.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
-.bar{--h:10%;width:100%;max-width:64px;height:var(--h);min-height:6px;background:linear-gradient(180deg,var(--gold-l),var(--gold) 40%,var(--em-l));border-radius:12px 12px 4px 4px;position:relative;animation:grow 1.1s var(--ease) both;animation-delay:var(--d,0s);transition:filter .3s}
-.bar:hover{filter:brightness(1.08) saturate(1.1)}
-.bar span{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;color:var(--em);font-weight:600;opacity:0;animation:fadeIn .5s both;animation-delay:calc(var(--d,0s) + .6s)}
-.bar-col small{margin-top:10px;color:var(--mute);font-size:.78rem;font-weight:500}
-
-/* calendar */
-.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.cal-head strong{font-family:"Playfair Display",serif;font-size:1.2rem;color:var(--em)}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.cal-wd{text-align:center;font-size:.75rem;color:var(--mute);font-weight:600;padding:6px;text-transform:uppercase;letter-spacing:.08em}
-.cal-cell{min-height:86px;background:#faf8f2;border-radius:12px;padding:8px;font-size:.85rem;display:flex;flex-direction:column;gap:4px;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s,background .3s;border:1px solid transparent}
-.cal-cell:not(.empty):hover{transform:translateY(-3px);box-shadow:var(--sh-sm);background:#fff;border-color:var(--line)}
-.cal-cell.empty{background:transparent}
-.cal-cell.has{background:linear-gradient(180deg,#f7f1de,#faf8f2)}
-.cal-cell.today{border-color:var(--gold)}
-.cal-cell>span{font-weight:600;color:var(--ink);font-size:.82rem}
-.dot{font-size:.68rem;padding:3px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-.dot.pending{background:#fdf3d8;color:var(--warn)}
-.dot.confirmed{background:#d4ecd9;color:var(--ok)}
-.dot.completed{background:#e4eefb;color:#2a5d9c}
-.legend{display:flex;gap:18px;font-size:.82rem;color:var(--mute);margin-top:16px;flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend span::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
-.inline-form .field{margin-bottom:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.form-msg{color:var(--bad);font-size:.88rem;min-height:20px;margin-top:4px}
-.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px;animation:fadeUp .5s var(--ease) both}
-.toolbar select{padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:.9rem;transition:border-color .3s,box-shadow .3s}
-.toolbar select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
-
-/* modal */
-.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(6,42,33,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .3s both}
-.modal{background:#fff;border-radius:22px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:30px;box-shadow:var(--sh-lg);animation:pop .45s var(--ease) both}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.modal-head h3{color:var(--em);font-size:1.4rem}
-.modal-head button{width:38px;height:38px;border-radius:50%;border:none;background:#f3f0e6;cursor:pointer;color:var(--mute);font-size:1rem;transition:transform .4s var(--spring),background .3s}
-.modal-head button:hover{transform:rotate(90deg);background:#ece6d3;color:var(--ink)}
-.modal-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:14px}
-
-/* toasts */
-#toasts{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:12px;max-width:380px}
-.toast{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:14px;background:#fff;box-shadow:var(--sh-lg);border-left:4px solid var(--ok);font-size:.92rem;animation:slideIn .5s var(--ease) both}
+/* ---------- modal & toast ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(6,42,33,.55);backdrop-filter:blur(5px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .25s both}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:26px;box-shadow:0 30px 70px -20px rgba(0,0,0,.4);animation:fadeUp .35s var(--ease) both}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.mhead h3{font-size:1.3rem}
+.mhead button{width:36px;height:36px;border-radius:50%;border:none;background:#f1ede0;cursor:pointer;font-size:1rem;color:var(--mute)}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:360px}
+.toast{background:#fff;border-left:4px solid var(--ok);box-shadow:0 14px 34px -14px rgba(0,0,0,.35);border-radius:12px;padding:12px 16px;animation:slideIn .4s var(--ease) both;font-size:.9rem}
 .toast.bad{border-left-color:var(--bad)}
 .toast.warn{border-left-color:var(--gold)}
-.toast.out{animation:toastOut .4s var(--ease) forwards}
+.toast.out{animation:toastOut .35s forwards}
 
-/* =====================================================================
-   RESPONSIVE
-   ===================================================================== */
-@media (max-width:980px){
-  .booking-wrap{grid-template-columns:1fr}
-  .info-card{position:static}
-  .login-wrap{grid-template-columns:1fr}
-  .login-art{display:none}
-  .admin{grid-template-columns:1fr}
-  .sidebar{position:static;height:auto;padding:16px}
-  .sidebar .brand{padding-bottom:12px;margin-bottom:12px}
-  .sidebar nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
-  .sidebar nav button{white-space:nowrap;padding:10px 14px}
-  .sidebar nav button.active::before{display:none}
-  .side-foot{flex-direction:row;justify-content:space-between;padding-top:12px}
-  .admin-main{padding:24px 18px}
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  .side{position:static;height:auto;padding:14px}
+  #nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  #nav button{white-space:nowrap}
+  .side-foot{display:flex;justify-content:space-between;align-items:center}
+  .side-foot .who{margin:0}
+  .main{padding:20px 16px}
+  .grid2,.kv{grid-template-columns:1fr}
+  input.search{min-width:0;width:100%}
 }
-@media (max-width:860px){
-  .menu-btn{display:block}
-  .nav-links{position:fixed;top:0;right:0;bottom:0;width:min(78vw,300px);flex-direction:column;align-items:stretch;justify-content:center;gap:4px;background:#fff;padding:30px;transform:translateX(100%);transition:transform .6s var(--ease);box-shadow:var(--sh-lg)}
-  .nav-links.open{transform:none}
-  .nav-links a{color:var(--ink)!important;font-size:1.05rem;padding:14px}
-  .nav-links a::after{left:14px}
-  .owner-link{text-align:center;margin:10px 0 0}
-}
-@media (max-width:620px){
-  section{padding:80px 16px}
-  .form-row,.grid2{grid-template-columns:1fr}
-  .form-card{padding:24px}
-  .pkg{padding:32px 24px}
-  .cal-cell{min-height:58px}
-  .cal-cell .dot{display:none}
-  .hero-cta .btn{width:100%}
-  .slide-btn{width:32px;height:32px;font-size:1.1rem}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
-}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- ======================= PUBLIC WEBSITE ======================= -->
-<div id="site">
-  <header class="topbar" id="topbar">
-    <nav class="nav">
-      <a class="brand" href="#top" id="brandName">TGC<i>.</i> Marquee</a>
-      <ul class="nav-links" id="navMenu">
-        <li><a href="#halls">Halls</a></li>
-        <li><a href="#packages">Packages</a></li>
-        <li><a href="#booking">Booking</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="#admin" class="owner-link">Owner Login</a></li>
-      </ul>
-      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
-    </nav>
-  </header>
-
-  <section class="hero" id="top">
-    <div class="hero-img" id="heroImg"></div>
-    <div class="petals" id="petals"></div>
-    <div class="hero-inner">
-      <span class="eyebrow">Premium Wedding Venues</span>
-      <h1 id="heroTitle">
-        <span class="line"><span>Apki Khushi,</span></span>
-        <span class="line"><span>Hamara Aangan</span></span>
-      </h1>
-      <p class="lead" id="heroSub"></p>
-      <div class="hero-cta">
-        <a href="#booking" class="btn btn-gold">Abhi Booking Karein →</a>
-        <a href="#packages" class="btn btn-glass">Packages Dekhein</a>
-      </div>
-    </div>
-    <div class="scroll-cue"></div>
-  </section>
-
-  <section id="halls">
-    <div class="container">
-      <div class="sec-head reveal">
-        <span class="kicker">Our Venues</span>
-        <h2>Hamare Halls</h2>
-        <div class="divider"></div>
-        <p>Har hall ko aap ki pasand ke mutabiq sajaya ja sakta hai.</p>
-      </div>
-      <div class="grid" id="hallGrid"></div>
-    </div>
-  </section>
-
-  <section id="packages" class="sec-alt">
-    <div class="container">
-      <div class="sec-head reveal">
-        <span class="kicker">Packages</span>
-        <h2>Apna Package Chunein</h2>
-        <div class="divider"></div>
-        <p>Bajat aur zaroorat ke mutabiq mukammal packages.</p>
-      </div>
-      <div class="pkg-grid" id="pkgGrid"></div>
-    </div>
-  </section>
-
-  <section id="booking">
-    <div class="container">
-      <div class="sec-head reveal">
-        <span class="kicker">Reserve Your Date</span>
-        <h2>Booking Request</h2>
-        <div class="divider"></div>
-      </div>
-      <div class="booking-wrap">
-        <aside class="info-card reveal">
-          <h3>Booking ka Tareeqa</h3>
-          <ol class="steps">
-            <li>Apne account se register ya login karein</li>
-            <li>Hall aur date chunein, availability foran dekhein</li>
-            <li>Package select karein aur estimate dekhein</li>
-            <li>Request submit karein</li>
-            <li>Owner ki confirmation ka intezar karein</li>
-          </ol>
-        </aside>
-        <div class="reveal" style="--d:.15s">
-          <div class="auth-strip" id="custBox"></div>
-          <form class="form-card" id="bookingForm" novalidate>
-            <div class="progress"><span id="progBar"></span></div>
-            <div class="progress-txt" id="progTxt">0/6 fields</div>
-
-            <div class="form-row">
-              <div class="field"><label for="name">Naam *</label><input id="name" autocomplete="name" /><div class="error" data-error="name"></div></div>
-              <div class="field"><label for="mobile">Mobile *</label><input id="mobile" placeholder="0300-1234567" autocomplete="tel" /><div class="error" data-error="mobile"></div></div>
-            </div>
-            <div class="field"><label for="email">Email (optional)</label><input id="email" type="email" autocomplete="email" /><div class="error" data-error="email"></div></div>
-            <div class="form-row">
-              <div class="field"><label for="hall">Hall *</label><select id="hall"></select><div class="error" data-error="hall"></div></div>
-              <div class="field"><label for="eventType">Event Type *</label>
-                <select id="eventType">
-                  <option value="">Select karein</option>
-                  <option value="barat">Barat</option><option value="walima">Walima</option>
-                  <option value="mehndi">Mehndi</option><option value="nikah">Nikah</option>
-                  <option value="birthday">Birthday</option><option value="corporate">Corporate</option>
-                </select>
-                <div class="error" data-error="eventType"></div></div>
-            </div>
-            <div class="form-row">
-              <div class="field"><label for="date">Event Date *</label><input id="date" type="date" /><div class="error" data-error="date"></div><div class="hint" id="availNote"></div></div>
-              <div class="field"><label for="guests">Mehman ki Tadaad *</label><input id="guests" type="number" min="1" /><div class="error" data-error="guests"></div></div>
-            </div>
-            <div class="field"><label for="package">Package</label><select id="package"></select></div>
-            <div class="estimate"><span>Estimated price</span><b id="estimate">PKR 0</b></div>
-            <div class="field"><label for="requirements">Khaas Zaroorat</label><textarea id="requirements"></textarea></div>
-            <button type="submit" class="btn btn-em btn-block" id="bookBtn">Booking Request Bhejein</button>
-            <div id="formStatus"></div>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="sec-alt">
-    <div class="container">
-      <div class="sec-head reveal">
-        <span class="kicker">Get in Touch</span>
-        <h2>Rabta Karein</h2>
-        <div class="divider"></div>
-      </div>
-      <div class="contact-grid">
-        <div class="c-card reveal"><div class="ic">☎</div><h4>Phone</h4><p id="cPhone"></p></div>
-        <div class="c-card reveal" style="--d:.1s"><div class="ic">✉</div><h4>WhatsApp</h4><p id="cWa"></p></div>
-        <div class="c-card reveal" style="--d:.2s"><div class="ic">⌖</div><h4>Address</h4><p id="cAddr"></p></div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span class="brand" id="footName"></span>
-    <p>Shaadi, Walima, Mehndi aur har khaas taqreeb ke liye</p>
-    <p style="margin-top:12px"><a href="#admin">Owner Login</a></p>
-    <div class="copy">&copy; 2026 Tamam huqooq mehfooz hain.</div>
-  </footer>
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <form class="login-card" id="loginForm">
+    <div class="lb">TGC<i>.</i> Master Admin</div>
+    <p>Platform owner ke liye secure login</p>
+    <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username" /></div>
+    <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password" /></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary block" id="loginBtn" type="submit">Login</button>
+  </form>
 </div>
 
-<!-- ======================= OWNER LOGIN ======================= -->
-<div id="adminLogin" class="login-wrap hidden">
-  <div class="login-art">
-    <span class="ring" style="width:420px;height:420px;right:-120px;top:-100px"></span>
-    <span class="ring" style="width:260px;height:260px;left:-80px;bottom:-60px;animation-delay:-4s"></span>
-    <span class="eyebrow" style="align-self:flex-start">Owner Portal</span>
-    <h2>Apne marquee ko<br/>ek jagah sambhalein.</h2>
-    <p>Bookings, halls, packages, payments aur reports, sab ek dashboard par.</p>
-  </div>
-  <div class="login-form-side">
-    <form class="login-card" id="loginForm">
-      <h3>Welcome back</h3>
-      <p class="sub">Owner account se login karein</p>
-      <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username" /></div>
-      <div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password" /></div>
-      <div class="error" id="loginErr"></div>
-      <button type="submit" class="btn btn-em btn-block" id="loginBtn" style="margin-top:6px">Login</button>
-      <a href="#" class="back-link">← Website par wapas</a>
-    </form>
-  </div>
-</div>
-
-<!-- ======================= OWNER ADMIN ======================= -->
-<div id="adminWrap" class="admin hidden">
-  <aside class="sidebar">
-    <span class="brand" id="sideName">TGC<i>.</i> Admin</span>
-    <nav id="adminNav">
-      <button data-section="dashboard"><span class="ico">◧</span>Dashboard</button>
-      <button data-section="bookings"><span class="ico">▦</span>Bookings</button>
-      <button data-section="halls"><span class="ico">⌂</span>Halls</button>
-      <button data-section="packages"><span class="ico">✦</span>Packages</button>
-      <button data-section="customers"><span class="ico">◉</span>Customers</button>
-      <button data-section="payments"><span class="ico">₨</span>Payments</button>
-      <button data-section="expenses"><span class="ico">↘</span>Expenses</button>
-      <button data-section="reports"><span class="ico">↗</span>Reports</button>
-      <button data-section="settings"><span class="ico">⚙</span>Website</button>
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <aside class="side">
+    <span class="brand">TGC<i>.</i> Master</span>
+    <span class="tag">Platform Control</span>
+    <nav id="nav">
+      <button data-section="dashboard"><span>◧</span>Dashboard</button>
+      <button data-section="marquees"><span>⌂</span>Marquees</button>
+      <button data-section="clients"><span>◉</span>Clients</button>
+      <button data-section="subs"><span>↻</span>Subscriptions</button>
+      <button data-section="plans"><span>✦</span>Plans</button>
+      <button data-section="payments"><span>₨</span>Payments</button>
+      <button data-section="activity"><span>≡</span>Activity</button>
+      <button data-section="settings"><span>⚙</span>System Settings</button>
     </nav>
     <div class="side-foot">
-      <a href="#">← Public Website</a>
-      <button class="btn btn-soft btn-sm" id="logoutBtn">Logout</button>
+      <div class="who" id="who"></div>
+      <button class="btn ghost sm" id="logoutBtn">Logout</button>
     </div>
   </aside>
-  <main class="admin-main">
-    <div class="admin-top">
-      <div><div class="crumb">Owner Dashboard</div><h2 id="adminTitle">Dashboard</h2></div>
-      <div class="owner-chip"><span class="av" id="avatar">O</span><span id="ownerEmail"></span></div>
-    </div>
-    <div id="subWarn"></div>
-    <div id="adminContent"></div>
+  <main class="main">
+    <div class="top"><div><div class="crumb">Master Admin</div><h2 id="ptitle">Dashboard</h2></div></div>
+    <div id="main"></div>
   </main>
 </div>
 
-<!-- ======================= MODAL & TOASTS ======================= -->
+<!-- MODAL -->
 <div class="modal-bg hidden" id="modal">
   <div class="modal">
-    <div class="modal-head"><h3 id="modalTitle"></h3><button id="modalClose" aria-label="Close">✕</button></div>
-    <div id="modalBody"></div>
+    <div class="mhead"><h3 id="mTitle"></h3><button id="mClose" aria-label="Close">✕</button></div>
+    <div id="mBody"></div>
   </div>
 </div>
 <div id="toasts"></div>
 
 <script>
 /* =====================================================================
-   CONFIG: sirf yahan changes karein
+   CONFIG
    ===================================================================== */
 const SUPABASE_URL = "https://bxruyeimezlllvksksbw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_1yqx2O_mpDy9ajKT94N8Xw_GI1PoE7_";
-const DEFAULT_TENANT = "royal";
-const TZ = "+05:00";
-const MAX_HALL_PHOTOS = 10;
-const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+const TZ = "Asia/Karachi";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* ===================== STATE ===================== */
-const PUB = { tenant: null, settings: null, halls: [], packages: [] };
-const ADM = { owner: null, email: "", tenant: null, halls: [], packages: [], bookings: [], expenses: [], websiteSettings: null, subActive: false };
-const LIVE = ["pending", "confirmed"];
-let section = "dashboard", bkFilter = "all", reportYear = new Date().getFullYear();
-let calMonth = startOfMonth(new Date());
-let modalSave = null;
+const SETTING_KEYS = [
+  ["platform.name", "Platform ka naam", "TGC Wedding Hall & Marquee"],
+  ["platform.tagline", "Tagline", ""],
+  ["platform.support_phone", "Support phone", ""],
+  ["platform.support_email", "Support email", ""],
+  ["platform.whatsapp", "Support WhatsApp", ""],
+  ["platform.currency", "Currency", "PKR"],
+  ["platform.renewal_reminder_days", "Renewal reminder (kitne din pehle)", "7"]
+];
+const TITLES = {
+  dashboard: "Dashboard", marquees: "Marquees", clients: "Clients", subs: "Subscriptions",
+  plans: "Monthly / Yearly Plans", payments: "Payment Records", activity: "Platform Activity", settings: "System Settings"
+};
 
-const STATUS_LABEL = { pending: "Pending", confirmed: "Confirmed", completed: "Completed", rejected: "Rejected", cancelled: "Cancelled" };
-const EVENT_LABEL = { barat: "Barat", walima: "Walima", mehndi: "Mehndi", nikah: "Nikah", birthday: "Birthday", corporate: "Corporate", other: "Other" };
-const METHOD_LABEL = { cash: "Cash", bank_transfer: "Bank Transfer", easypaisa: "Easypaisa", jazzcash: "JazzCash", card: "Card", other: "Other" };
+/* ===================== STATE ===================== */
+const S = {
+  me: null, tenants: [], clients: [], subs: [], pays: [], plans: [], settings: {}, acts: [],
+  section: "dashboard", tFilter: "all", tSearch: "", cFilter: "all", pFilter: "claimed",
+  modalSave: null
+};
 
 /* ===================== HELPERS ===================== */
 const q = (s, r = document) => r.querySelector(s);
@@ -655,394 +228,44 @@ const qa = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const money = n => "PKR " + Math.round(Number(n || 0)).toLocaleString();
 const pad = n => String(n).padStart(2, "0");
-const todayStr = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
-const nextDay = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
-const dayStart = d => d + "T00:00:00" + TZ;
-const dayOf = iso => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
-function startOfMonth(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
-const paidOf = b => (b.payments || []).reduce((s, p) => s + (p.kind === "refund" ? -Number(p.amount) : Number(p.amount)), 0);
-const balanceOf = b => Number(b.estimated_total) - paidOf(b);
-const hallById = id => ADM.halls.find(h => h.id === id);
-const pkgById = id => ADM.packages.find(p => p.id === id);
-
-function imageUrl(path) {
-  if (!path) return "";
-  if (/^https:\/\//.test(path)) return path;
-  return sb.storage.from("tenant-media").getPublicUrl(path).data.publicUrl;
-}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const todayStr = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const fdate = d => d ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: TZ }) : "—";
+const ftime = d => d ? new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ }) : "—";
+const daysLeft = d => Math.ceil((new Date(d) - Date.now()) / 86400000);
 
 function friendly(err) {
   const m = err?.message || "";
-  if (err?.code === "23P01") return "Is hall par is date ki booking pehle se mojood hai.";
-  if (err?.code === "23503") return "Ye record delete nahi ho sakta, pehle is se judi bookings hatayein.";
-  if (err?.code === "42501") return "Aap ko ye kaam karne ki ijazat nahi (approval ya subscription check karein).";
+  if (err?.code === "42501") return "Aap ko ye kaam karne ki ijazat nahi.";
+  if (m.includes("already been processed")) return "Ye payment pehle hi process ho chuki hai.";
+  if (m.includes("exceed")) return m;
   return m || "Kuch masla aaya. Dobara koshish karein.";
 }
 
-/* ===================== TOASTS ===================== */
+const BADGE = {
+  approved: ["ok", "Approved"], pending: ["warn", "Pending"], suspended: ["bad", "Suspended"], rejected: ["bad", "Rejected"],
+  active: ["ok", "Active"], expired: ["bad", "Expired"], cancelled: ["off", "Cancelled"],
+  claimed: ["warn", "Claimed"], verified: ["ok", "Verified"],
+  master_admin: ["info", "Master"], owner: ["ok", "Owner"], customer: ["off", "Customer"]
+};
+const badge = s => { const [c, l] = BADGE[s] || ["off", s]; return `<span class="badge ${c}">${l}</span>`; };
+
 function toast(msg, type = "ok") {
   const el = document.createElement("div");
   el.className = `toast ${type}`;
-  const icon = type === "bad" ? "✕" : type === "warn" ? "!" : "✓";
-  el.innerHTML = `<span style="font-weight:700;color:${type === "bad" ? "var(--bad)" : type === "warn" ? "var(--gold)" : "var(--ok)"}">${icon}</span><span>${esc(msg)}</span>`;
+  el.textContent = msg;
   q("#toasts").appendChild(el);
-  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 400); }, 3800);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 360); }, 3600);
 }
 
-/* ===================== ANIMATION HELPERS ===================== */
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-  });
-}, { threshold: 0.12 });
-
-function observeReveal(root = document) {
-  const els = qa(".reveal:not(.in)", root);
-  if (REDUCED || !("IntersectionObserver" in window)) return els.forEach(el => el.classList.add("in"));
-  els.forEach(el => io.observe(el));
-  setTimeout(() => els.forEach(el => el.classList.add("in")), 1500);
-}
-
-function animateCounters(root = document) {
-  if (REDUCED) return;
-  qa("[data-count]", root).forEach(el => {
-    const end = Number(el.dataset.count), isMoney = el.dataset.money === "1";
-    const t0 = performance.now(), dur = 1000;
-    const step = t => {
-      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      const v = Math.round(end * e);
-      el.textContent = isMoney ? money(v) : v.toLocaleString();
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-}
-
-function bindTilt(root = document) {
-  if (REDUCED) return;
-  qa(".hall, .pkg", root).forEach(card => {
-    card.addEventListener("pointermove", e => {
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-8px)`;
-    });
-    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-  });
-}
-
-function shakeEl(el) {
-  el.classList.remove("shake");
-  void el.offsetWidth;
-  el.classList.add("shake");
-}
-
-// Hero petals
-(function buildPetals() {
-  if (REDUCED) return;
-  const box = q("#petals");
-  for (let i = 0; i < 14; i++) {
-    const p = document.createElement("span");
-    p.className = "petal";
-    const size = 8 + Math.random() * 10;
-    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * 1.4}px;animation-duration:${14 + Math.random() * 14}s;animation-delay:${-Math.random() * 20}s`;
-    box.appendChild(p);
-  }
-})();
-
-// Header scroll state, hero parallax, mobile menu
-(function initScrollFx() {
-  const top = q("#topbar");
-  const onScroll = () => top.classList.toggle("scrolled", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-  if (!REDUCED) {
-    window.addEventListener("pointermove", e => {
-      const x = (e.clientX / window.innerWidth - 0.5) * -18;
-      const y = (e.clientY / window.innerHeight - 0.5) * -18;
-      document.documentElement.style.setProperty("--px", x + "px");
-      document.documentElement.style.setProperty("--py", y + "px");
-    }, { passive: true });
-  }
-  q("#menuBtn").addEventListener("click", () => q("#navMenu").classList.toggle("open"));
-  q("#navMenu").addEventListener("click", e => { if (e.target.tagName === "A") q("#navMenu").classList.remove("open"); });
-})();
-
-/* ===================== TENANT RESOLUTION ===================== */
-function tenantSlug() {
-  const t = new URLSearchParams(location.search).get("t");
-  if (t) return t.toLowerCase();
-  const m = location.hostname.match(/^([a-z0-9-]+)\.tgcplatform\.com$/i);
-  if (m && m[1] !== "www") return m[1].toLowerCase();
-  return DEFAULT_TENANT;
-}
-
-/* ===================== PUBLIC DATA ===================== */
-async function loadPublic() {
-  const slug = tenantSlug();
-  PUB.tenant = null;
-  const { data: t } = await sb.from("tenants_public").select("*").eq("slug", slug).maybeSingle();
-  PUB.tenant = t || null;
-  if (!t) return;
-  const [s, h, p] = await Promise.all([
-    sb.from("website_settings").select("*").eq("tenant_id", t.id).maybeSingle(),
-    sb.from("halls").select("*").eq("tenant_id", t.id).eq("is_published", true).eq("is_active", true).order("name"),
-    sb.from("packages").select("*").eq("tenant_id", t.id).eq("is_published", true).order("name")
-  ]);
-  PUB.settings = s.data;
-  PUB.halls = h.data || [];
-  PUB.packages = p.data || [];
-}
-
-function renderPublic() {
-  const t = PUB.tenant, ws = PUB.settings || {};
-  if (!t) {
-    q("#brandName").innerHTML = `TGC<i>.</i> Marquee`;
-    q("#footName").textContent = "TGC Wedding Hall & Marquee";
-    q("#heroTitle").innerHTML = `<span class="line"><span>Website nahi mili</span></span>`;
-    q("#heroSub").textContent = "Is address par koi business active nahi hai. Sahi link use karein.";
-    q("#hallGrid").innerHTML = `<div class="empty-state"><p>Business ka link check karein. Local testing ke liye <b>?t=royal</b> lagayein.</p></div>`;
-    q("#pkgGrid").innerHTML = "";
-    return;
-  }
-  q("#brandName").innerHTML = `${esc(t.business_name)}`;
-  q("#footName").textContent = t.business_name;
-  const title = (ws.hero_title || "Apki Khushi, Hamara Aangan").split(",");
-  q("#heroTitle").innerHTML = `<span class="line"><span>${esc(title[0].trim())}${title[1] ? "," : ""}</span></span>` +
-    (title[1] ? `<span class="line"><span>${esc(title.slice(1).join(",").trim())}</span></span>` : "");
-  q("#heroSub").textContent = ws.hero_subtitle || t.tagline || "";
-  q("#cPhone").textContent = t.phone || "—";
-  q("#cWa").textContent = t.whatsapp || "—";
-  q("#cAddr").textContent = t.address || "—";
-
-  q("#hallGrid").innerHTML = PUB.halls.length ? PUB.halls.map((h, i) => {
-    const imgs = (h.image_paths || []).map(p => imageUrl(p));
-    const n = imgs.length;
-    return `
-    <article class="hall reveal" style="--d:${(i % 3) * 0.1}s">
-      <div class="media">
-        ${n ? imgs.map((src, j) => `<img class="${j === 0 ? "on" : ""}" src="${esc(src)}" alt="${esc(h.name)}" loading="lazy" />`).join("") : `<div class="ph">🏛️</div>`}
-        ${n > 1 ? `
-          <button class="slide-btn prev" data-slide="-1" aria-label="Pichli photo">‹</button>
-          <button class="slide-btn next" data-slide="1" aria-label="Agli photo">›</button>
-          <span class="dots">${imgs.map((_, j) => `<i class="${j === 0 ? "on" : ""}"></i>`).join("")}</span>` : ""}
-        <span class="price-badge">${money(h.base_price)} / head</span>
-      </div>
-      <div class="body">
-        <h3>${esc(h.name)}</h3>
-        <div class="meta"><span>👥 ${h.guest_capacity} guest tak</span>${h.location ? `<span>📍 ${esc(h.location)}</span>` : ""}</div>
-        <div class="tags">${(h.facilities || []).map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>
-      </div>
-    </article>`;
-  }).join("") : `<div class="empty-state">Abhi koi hall publish nahi hua.</div>`;
-
-  q("#pkgGrid").innerHTML = PUB.packages.length ? PUB.packages.map((p, i) => {
-    const feat = i === 1 && PUB.packages.length > 1;
-    const items = [p.menu_details, p.decoration, p.stage_setup, p.seating_arrangement].filter(Boolean);
-    return `
-    <div class="pkg reveal ${feat ? "featured" : ""}" style="--d:${i * 0.12}s">
-      ${feat ? `<span class="ribbon">Popular</span>` : ""}
-      <h3>${esc(p.name)}</h3>
-      <div class="amount">${money(p.price)}</div>
-      <div class="per">Estimated package price</div>
-      <ul>${items.map((x, j) => `<li style="--d:${0.1 + j * 0.08}s">${esc(x)}</li>`).join("")}</ul>
-      <button class="btn ${feat ? "btn-gold" : "btn-em"} btn-block" data-pkg-id="${p.id}">Select Karein</button>
-    </div>`;
-  }).join("") : `<div class="empty-state">Abhi koi package publish nahi hua.</div>`;
-
-  const hallSel = q("#hall"), pkgSel = q("#package");
-  const hv = hallSel.value, pv = pkgSel.value;
-  hallSel.innerHTML = `<option value="">Hall select karein</option>` + PUB.halls.map(h => `<option value="${h.id}">${esc(h.name)}</option>`).join("");
-  pkgSel.innerHTML = `<option value="">Baad mein decide karenge</option>` + PUB.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
-  hallSel.value = hv; pkgSel.value = pv;
-  q("#date").min = todayStr();
-  updateEstimate();
-  observeReveal(q("#site"));
-  bindTilt(q("#site"));
-}
-
-function updateEstimate() {
-  const h = PUB.halls.find(x => x.id === q("#hall").value);
-  const p = PUB.packages.find(x => x.id === q("#package").value);
-  const el = q("#estimate");
-  const val = money((h?.base_price || 0) + (p?.price || 0));
-  if (el.textContent !== val) {
-    el.textContent = val;
-    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
-    setTimeout(() => el.classList.remove("bump"), 300);
-  }
-}
-
-function updateProgress() {
-  const ids = ["name", "mobile", "hall", "eventType", "date", "guests"];
-  const n = ids.filter(id => q("#" + id).value.trim()).length;
-  q("#progBar").style.width = (n / ids.length * 100) + "%";
-  q("#progTxt").textContent = `${n}/${ids.length} fields`;
-}
-
-async function checkAvailability() {
-  const hall = q("#hall").value, date = q("#date").value, note = q("#availNote");
-  if (!hall || !date || !PUB.tenant) { note.textContent = ""; return; }
-  note.style.color = "var(--mute)";
-  note.textContent = "Availability check ho rahi hai...";
-  const { data, error } = await sb.rpc("get_hall_availability", {
-    p_tenant_id: PUB.tenant.id, p_hall_id: hall, p_from: dayStart(date), p_to: dayStart(nextDay(date))
-  });
-  if (error) { note.textContent = friendly(error); note.style.color = "var(--bad)"; return; }
-  const free = !(data && data.length);
-  note.textContent = free ? "✅ Is din yeh hall available hai." : "❌ Is din yeh hall booked ya request mein hai.";
-  note.style.color = free ? "var(--ok)" : "var(--bad)";
-}
-
-/* ----- Customer account ----- */
-async function renderCustomerBox() {
-  const { data: { session } } = await sb.auth.getSession();
-  const box = q("#custBox");
-  if (session) {
-    box.innerHTML = `<span>Login: <strong>${esc(session.user.email)}</strong></span>
-      <button class="btn btn-soft btn-sm" id="custOut">Logout</button>`;
-    q("#custOut").onclick = async () => { await sb.auth.signOut(); renderCustomerBox(); toast("Logout ho gaye."); };
-  } else {
-    box.innerHTML = `<form id="custForm" class="auth-form">
-        <input name="name" placeholder="Naam" />
-        <input name="email" type="email" placeholder="Email" required />
-        <input name="password" type="password" placeholder="Password (min 6)" required />
-        <button class="btn btn-em btn-sm" name="act" value="login" type="submit">Login</button>
-        <button class="btn btn-gold btn-sm" name="act" value="register" type="submit">Register</button>
-        <div class="form-msg" id="custMsg" style="grid-column:1/-1"></div>
-      </form>`;
-  }
-}
-
-q("#custBox").addEventListener("submit", async e => {
-  if (e.target.id !== "custForm") return;
-  e.preventDefault();
-  const fd = new FormData(e.target), msg = q("#custMsg"), btn = e.submitter;
-  msg.textContent = "";
-  const email = fd.get("email").trim(), password = fd.get("password");
-  if (password.length < 6) { msg.textContent = "Password kam az kam 6 huroof ka ho."; return; }
-  btn.classList.add("loading");
-  let failed = null;
-  if (btn.value === "login") {
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) failed = "Login nahi ho saka: " + error.message;
-  } else {
-    const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fd.get("name") || "" } } });
-    if (error) failed = error.message;
-    else if (!data.session) failed = "Email confirm karein, phir login karein.";
-  }
-  btn.classList.remove("loading");
-  if (failed) { msg.textContent = failed; shakeEl(e.target); return; }
-  toast(btn.value === "login" ? "Welcome back!" : "Account ban gaya.");
-  renderCustomerBox();
-});
-
-function validatePublic() {
-  qa("[data-error]").forEach(x => x.textContent = "");
-  const v = id => q("#" + id).value.trim();
-  let bad = false;
-  const err = (f, m) => { q(`[data-error="${f}"]`).textContent = m; bad = true; };
-  if (v("name").length < 3) err("name", "Naam kam az kam 3 huroof ka ho.");
-  if (!/^(\+?92|0)3\d{2}-?\d{7}$/.test(v("mobile").replace(/\s/g, ""))) err("mobile", "Sahi mobile number likhein (e.g. 0300-1234567).");
-  if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) err("email", "Sahi email likhein.");
-  if (!v("hall")) err("hall", "Hall select karein.");
-  if (!v("eventType")) err("eventType", "Event type select karein.");
-  if (!v("date")) err("date", "Date select karein.");
-  else if (v("date") < todayStr()) err("date", "Past date select nahi ho sakti.");
-  if (!(Number(v("guests")) >= 1)) err("guests", "Mehman ki tadaad likhein.");
-  if (bad) shakeEl(q("#bookingForm"));
-  return !bad;
-}
-
-q("#bookingForm").addEventListener("input", updateProgress);
-q("#bookingForm").addEventListener("change", updateProgress);
-
-q("#bookingForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const st = q("#formStatus"), btn = q("#bookBtn");
-  st.innerHTML = "";
-  if (!validatePublic()) {
-    st.innerHTML = `<div class="status bad">Baraye meharbani form ki ghaltiyan theek karein.</div>`;
-    return;
-  }
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) {
-    st.innerHTML = `<div class="status bad">Booking ke liye pehle upar apne account se Register ya Login karein.</div>`;
-    shakeEl(q("#custBox"));
-    return;
-  }
-  const v = id => q("#" + id).value.trim();
-  btn.classList.add("loading");
-  const { data, error } = await sb.rpc("create_booking_request", {
-    p_tenant_id: PUB.tenant.id,
-    p_hall_id: v("hall"),
-    p_package_id: v("package") || null,
-    p_event_type: v("eventType"),
-    p_event_start: dayStart(v("date")),
-    p_event_end: dayStart(nextDay(v("date"))),
-    p_guest_count: Number(v("guests")),
-    p_full_name: v("name"),
-    p_mobile: v("mobile"),
-    p_email: v("email") || null,
-    p_requirements: v("requirements") || null
-  });
-  btn.classList.remove("loading");
-  if (error) {
-    st.innerHTML = `<div class="status bad">${esc(friendly(error))}</div>`;
-    shakeEl(q("#bookingForm"));
-    checkAvailability();
-    return;
-  }
-  st.innerHTML = `<div class="status ok">
-    <svg class="check" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16"/><path d="M9 17.5l5 5 11-11"/></svg>
-    <div>Aap ki booking request mil gayi hai.<br>Reference: <strong>${esc(data.booking_no)}</strong><br>Owner jald aap se rabta karega.</div>
-  </div>`;
-  toast("Booking request bhej di gayi.");
-  q("#bookingForm").reset();
-  q("#availNote").textContent = "";
-  updateProgress();
-  updateEstimate();
-});
-
-q("#hall").addEventListener("change", () => { updateEstimate(); checkAvailability(); });
-q("#date").addEventListener("change", checkAvailability);
-q("#package").addEventListener("change", updateEstimate);
-
-// Hall photo slider + package select (event delegation)
-document.addEventListener("click", e => {
-  const s = e.target.closest("[data-slide]");
-  if (s) {
-    const media = s.closest(".media");
-    const imgs = qa("img", media), dots = qa(".dots i", media);
-    const cur = imgs.findIndex(i => i.classList.contains("on"));
-    const next = (cur + Number(s.dataset.slide) + imgs.length) % imgs.length;
-    imgs.forEach((im, j) => im.classList.toggle("on", j === next));
-    dots.forEach((d, j) => d.classList.toggle("on", j === next));
-    return;
-  }
-  const b = e.target.closest("[data-pkg-id]");
-  if (b) {
-    q("#package").value = b.dataset.pkgId;
-    updateEstimate();
-    location.hash = "#booking";
-    toast("Package select ho gaya.");
-  }
-});
-
-/* ===================== OWNER AUTH ===================== */
-async function loadOwner() {
+/* ===================== LOGIN ===================== */
+async function checkMaster() {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return false;
-  const { data: prof } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (!prof || prof.role !== "owner" || !prof.tenant_id) return "not_owner";
-  const { data: t, error } = await sb.from("tenants").select("*").eq("id", prof.tenant_id).single();
-  if (error) return "not_owner";
-  ADM.owner = prof;
-  ADM.email = user.email;
-  ADM.tenant = t;
-  const { data: sub } = await sb.from("subscriptions").select("ends_at")
-    .eq("tenant_id", prof.tenant_id).eq("status", "active")
-    .gt("ends_at", new Date().toISOString()).limit(1);
-  ADM.subActive = !!(sub && sub.length);
+  const { data: p } = await sb.from("profiles").select("id, role").eq("id", user.id).maybeSingle();
+  if (!p || p.role !== "master_admin") return false;
+  S.me = { id: user.id, email: user.email };
   return true;
 }
 
@@ -1055,786 +278,503 @@ q("#loginForm").addEventListener("submit", async e => {
   if (error) {
     btn.classList.remove("loading");
     err.textContent = "Email ya password ghalat hai.";
-    shakeEl(e.target);
+    e.target.style.animation = "shake .4s";
+    setTimeout(() => e.target.style.animation = "", 400);
     return;
   }
-  const r = await loadOwner();
+  const ok = await checkMaster();
   btn.classList.remove("loading");
-  if (r !== true) {
+  if (!ok) {
     await sb.auth.signOut();
-    err.textContent = "Is account ko owner ki ijazat nahi hai.";
-    shakeEl(e.target);
+    err.textContent = "Ye account master admin nahi hai.";
     return;
   }
-  toast("Welcome back!");
-  location.hash = "#admin";
-  route();
+  enter();
 });
 
 q("#logoutBtn").addEventListener("click", async () => {
   await sb.auth.signOut();
-  toast("Logout ho gaye.");
-  location.hash = "";
-  route();
+  location.reload();
 });
 
-/* ===================== ADMIN DATA ===================== */
-async function loadAdminData() {
-  const tid = ADM.tenant.id;
-  const [h, p, b, e, ws] = await Promise.all([
-    sb.from("halls").select("*").eq("tenant_id", tid).order("name"),
-    sb.from("packages").select("*").eq("tenant_id", tid).order("name"),
-    sb.from("bookings").select("*, customers(id, full_name, mobile, email), payments(*)").eq("tenant_id", tid).order("event_start"),
-    sb.from("expenses").select("*").eq("tenant_id", tid).order("spent_on", { ascending: false }),
-    sb.from("website_settings").select("*").eq("tenant_id", tid).maybeSingle()
+/* ===================== DATA ===================== */
+async function loadAll() {
+  const [t, c, s, p, pl, st, ac] = await Promise.all([
+    sb.rpc("admin_list_tenants"),
+    sb.rpc("admin_list_clients"),
+    sb.from("subscriptions").select("*, tenants(business_name, slug), subscription_plans(name)").order("ends_at", { ascending: false }),
+    sb.from("subscription_payments").select("*, tenants(business_name, slug), subscription_plans(name)").order("created_at", { ascending: false }),
+    sb.from("subscription_plans").select("*").order("duration_months"),
+    sb.from("platform_settings").select("*"),
+    sb.from("platform_activity").select("*").order("created_at", { ascending: false }).limit(80)
   ]);
-  for (const r of [h, p, b, e, ws]) if (r.error) throw r.error;
-  ADM.halls = h.data; ADM.packages = p.data; ADM.bookings = b.data;
-  ADM.expenses = e.data; ADM.websiteSettings = ws.data;
+  for (const r of [t, c, s, p, pl, st, ac]) if (r.error) throw r.error;
+  S.tenants = t.data;
+  S.clients = c.data;
+  S.subs = s.data;
+  S.pays = p.data;
+  S.plans = pl.data;
+  S.settings = Object.fromEntries((st.data || []).map(x => [x.key, x.value]));
+  S.acts = ac.data;
 }
 
 async function refresh() {
-  await loadAdminData();
-  renderAdmin();
+  try { await loadAll(); } catch (ex) { toast(friendly(ex), "bad"); }
+  render();
 }
 
-async function route() {
-  const admin = location.hash === "#admin";
-  q("#site").classList.toggle("hidden", admin);
-  if (!admin) {
-    q("#adminWrap").classList.add("hidden");
-    q("#adminLogin").classList.add("hidden");
-    const site = q("#site");
-    site.classList.remove("page-enter"); void site.offsetWidth; site.classList.add("page-enter");
-    await loadPublic();
-    renderPublic();
-    renderCustomerBox();
-    if (location.hash.length > 1) {
-      const el = document.getElementById(location.hash.slice(1));
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth" }), 50);
-    }
-    return;
-  }
-  const r = await loadOwner();
-  if (r === true) {
-    q("#adminLogin").classList.add("hidden");
-    q("#adminWrap").classList.remove("hidden");
-    q("#sideName").textContent = ADM.tenant.business_name;
-    q("#ownerEmail").textContent = ADM.email;
-    q("#avatar").textContent = (ADM.email || "O")[0].toUpperCase();
-    q("#subWarn").innerHTML = (ADM.tenant.status !== "approved" || !ADM.subActive)
-      ? `<div class="warn-bar">⚠️ ${ADM.tenant.status !== "approved"
-          ? "Aap ka account abhi TGC ki approval ka muntazir hai."
-          : "Subscription active nahi hai. Website aur booking band ho sakti hain."}</div>`
-      : "";
-    try { await loadAdminData(); } catch (ex) { toast(friendly(ex), "bad"); }
-    renderAdmin();
-  } else {
-    if (r === "not_owner") await sb.auth.signOut();
-    q("#adminWrap").classList.add("hidden");
-    q("#adminLogin").classList.remove("hidden");
-  }
+async function enter() {
+  q("#login").classList.add("hidden");
+  q("#app").classList.remove("hidden");
+  q("#who").textContent = S.me.email;
+  try { await loadAll(); } catch (ex) { toast(friendly(ex), "bad"); }
+  render();
 }
 
-window.addEventListener("hashchange", route);
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && await checkMaster()) enter();
+})();
 
-/* ===================== ADMIN RENDERING ===================== */
-const SECTIONS = {
-  dashboard: "Dashboard", bookings: "Bookings", halls: "Halls", packages: "Packages",
-  customers: "Customers", payments: "Payments", expenses: "Expenses", reports: "Reports", settings: "Website Settings"
-};
-
-q("#adminNav").addEventListener("click", e => {
+/* ===================== NAV & RENDER ===================== */
+q("#nav").addEventListener("click", e => {
   const b = e.target.closest("[data-section]");
   if (!b) return;
-  section = b.dataset.section;
-  renderAdmin();
+  S.section = b.dataset.section;
+  render();
 });
 
-function renderAdmin() {
-  if (!ADM.tenant) return;
-  qa("#adminNav button").forEach(b => b.classList.toggle("active", b.dataset.section === section));
-  q("#adminTitle").textContent = SECTIONS[section];
+function render() {
+  qa("#nav button").forEach(b => b.classList.toggle("active", b.dataset.section === S.section));
+  q("#ptitle").textContent = TITLES[S.section];
   const views = {
-    dashboard: viewDashboard, bookings: viewBookings, halls: viewHalls, packages: viewPackages,
-    customers: viewCustomers, payments: viewPayments, expenses: viewExpenses, reports: viewReports, settings: viewSettings
+    dashboard: vDash, marquees: vMarquees, clients: vClients, subs: vSubs,
+    plans: vPlans, payments: vPays, activity: vActs, settings: vSettings
   };
-  const c = q("#adminContent");
-  c.innerHTML = `<div class="view">${views[section]()}</div>`;
-  observeReveal(c);
-  animateCounters(c);
-  bindTilt(c);
+  q("#main").innerHTML = `<div class="view">${views[S.section]()}</div>`;
+  if (S.section === "marquees") updateMarquees();
+  if (S.section === "clients") updateClients();
+  if (S.section === "payments") updatePays();
+  animateCounters();
 }
 
-const stat = (label, value, isMoney = false, accent = false, i = 0) =>
-  `<div class="stat ${accent ? "accent" : ""}" style="--d:${i * 0.07}s">
-     <small>${label}</small>
-     <strong data-count="${Math.round(Number(value) || 0)}" data-money="${isMoney ? 1 : 0}">${isMoney ? money(value) : value}</strong>
-   </div>`;
-
-function lastMonths(n) {
-  const out = [], d = startOfMonth(new Date());
-  for (let i = n - 1; i >= 0; i--) {
-    const m = new Date(d.getFullYear(), d.getMonth() - i, 1);
-    out.push({ key: `${m.getFullYear()}-${pad(m.getMonth() + 1)}`, label: m.toLocaleDateString("en-US", { month: "short", year: "2-digit" }) });
-  }
-  return out;
+function animateCounters() {
+  qa("[data-count]").forEach(el => {
+    const end = Number(el.dataset.count), isMoney = el.dataset.money === "1";
+    const t0 = performance.now();
+    const step = t => {
+      const p = Math.min(1, (t - t0) / 800), v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      el.textContent = isMoney ? money(v) : v.toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
 }
 
-function incomeIn(monthKey) {
-  return ADM.bookings.reduce((s, b) => s + (b.payments || [])
-    .filter(p => p.received_on.startsWith(monthKey))
-    .reduce((t, p) => t + (p.kind === "refund" ? -Number(p.amount) : Number(p.amount)), 0), 0);
-}
-const expensesIn = monthKey => ADM.expenses.filter(x => x.spent_on.startsWith(monthKey)).reduce((s, x) => s + Number(x.amount), 0);
+/* ===================== DASHBOARD ===================== */
+const verified = () => S.pays.filter(p => p.status === "verified");
+const sumOf = list => list.reduce((s, p) => s + Number(p.amount), 0);
 
-/* ---------- Dashboard ---------- */
-function viewDashboard() {
-  const t = todayStr();
-  const cnt = s => ADM.bookings.filter(b => b.status === s).length;
-  const upcoming = ADM.bookings.filter(b => LIVE.includes(b.status) && dayOf(b.event_start) >= t).slice(0, 8);
-  const booked = ADM.bookings.filter(b => ["confirmed", "completed"].includes(b.status));
-  const income = booked.reduce((s, b) => s + Number(b.estimated_total), 0);
-  const received = booked.reduce((s, b) => s + paidOf(b), 0);
-  const monthly = lastMonths(6).map(m => ({ label: m.label, value: incomeIn(m.key) }));
-  const max = Math.max(1, ...monthly.map(m => m.value));
+function vDash() {
+  const now = Date.now(), today = new Date();
+  const activeSubs = S.subs.filter(s => s.status === "active" && new Date(s.ends_at) > now).length;
+  const expiredSubs = S.subs.filter(s => s.status === "expired" || (s.status === "active" && new Date(s.ends_at) <= now)).length;
+  const cnt = st => S.tenants.filter(t => t.status === st).length;
+  const v = verified();
+  const total = sumOf(v);
+  const month = sumOf(v.filter(p => p.paid_on.startsWith(monthKey(today))));
+  const year = sumOf(v.filter(p => p.paid_on.startsWith(String(today.getFullYear()))));
+  const pendingClaims = S.pays.filter(p => p.status === "claimed").length;
+
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(today.getFullYear(), today.getMonth() - (11 - i), 1);
+    const k = monthKey(d);
+    return { label: d.toLocaleDateString("en-US", { month: "short" }), value: sumOf(v.filter(p => p.paid_on.startsWith(k))) };
+  });
+  const max = Math.max(1, ...months.map(m => m.value));
+  const recent = S.acts.slice(0, 8);
 
   return `
-    <div class="stats">
-      ${stat("Total Bookings", ADM.bookings.length, false, false, 0)}
-      ${stat("Upcoming Events", upcoming.length, false, false, 1)}
-      ${stat("Pending", cnt("pending"), false, false, 2)}
-      ${stat("Confirmed", cnt("confirmed"), false, false, 3)}
-      ${stat("Cancelled / Rejected", cnt("cancelled") + cnt("rejected"), false, false, 4)}
-      ${stat("Total Income", income, true, true, 5)}
-      ${stat("Received", received, true, false, 6)}
-      ${stat("Remaining", income - received, true, false, 7)}
+    <div class="kpis">
+      <div class="kpi dark" style="--d:0s"><small>Total Revenue</small><b data-count="${Math.round(total)}" data-money="1">${money(total)}</b></div>
+      <div class="kpi" style="--d:.05s"><small>Is Mahine ki Income</small><b data-count="${Math.round(month)}" data-money="1">${money(month)}</b></div>
+      <div class="kpi" style="--d:.1s"><small>Is Saal ki Income</small><b data-count="${Math.round(year)}" data-money="1">${money(year)}</b></div>
+      <div class="kpi" style="--d:.15s"><small>Total Marquees</small><b data-count="${S.tenants.length}">${S.tenants.length}</b></div>
+      <div class="kpi" style="--d:.2s"><small>Pending Registrations</small><b data-count="${cnt("pending")}">${cnt("pending")}</b></div>
+      <div class="kpi" style="--d:.25s"><small>Active Subscriptions</small><b data-count="${activeSubs}">${activeSubs}</b></div>
+      <div class="kpi" style="--d:.3s"><small>Expired Subscriptions</small><b data-count="${expiredSubs}">${expiredSubs}</b></div>
+      <div class="kpi" style="--d:.35s"><small>Payment Claims (review)</small><b data-count="${pendingClaims}">${pendingClaims}</b></div>
     </div>
     <div class="panel" style="--d:.1s">
-      <h3>Monthly Revenue <span class="muted" style="font-size:.82rem;font-weight:500">Last 6 months</span></h3>
-      <div class="bars">${monthly.map((m, i) => `
-        <div class="bar-col">
-          <div class="bar" style="--h:${Math.max(3, Math.round(m.value / max * 100))}%;--d:${i * 0.08}s">
-            <span>${m.value ? money(m.value) : ""}</span>
-          </div>
-          <small>${m.label}</small>
-        </div>`).join("")}
-      </div>
-    </div>
-    <div class="panel" style="--d:.2s"><h3>Upcoming Events</h3>${bookingTable(upcoming, false)}</div>`;
-}
-
-/* ---------- Bookings ---------- */
-function bookingActions(b) {
-  const o = [];
-  if (b.status === "pending") {
-    o.push(`<button class="btn btn-em btn-sm" data-act="bk-status" data-to="confirmed" data-id="${b.id}">Confirm</button>`);
-    o.push(`<button class="btn btn-danger btn-sm" data-act="bk-status" data-to="rejected" data-id="${b.id}">Reject</button>`);
-  }
-  if (b.status === "confirmed") o.push(`<button class="btn btn-soft btn-sm" data-act="bk-status" data-to="completed" data-id="${b.id}">Complete</button>`);
-  if (["confirmed", "completed"].includes(b.status) && balanceOf(b) > 0)
-    o.push(`<button class="btn btn-gold btn-sm" data-act="bk-pay" data-id="${b.id}">Payment</button>`);
-  if (LIVE.includes(b.status))
-    o.push(`<button class="btn btn-danger btn-sm" data-act="bk-status" data-to="cancelled" data-id="${b.id}">Cancel</button>`);
-  return o.join("");
-}
-
-function bookingTable(list, withActions = true) {
-  if (!list.length) return `<div class="empty">Koi booking nahi mili.</div>`;
-  return `<div class="table-wrap"><table>
-    <thead><tr><th>No.</th><th>Customer</th><th>Hall</th><th>Date</th><th>Guests</th><th>Total</th><th>Balance</th><th>Status</th>${withActions ? "<th>Actions</th>" : ""}</tr></thead>
-    <tbody>${list.map((b, i) => `
-      <tr style="--i:${i}">
-        <td><b>${esc(b.booking_no)}</b></td>
-        <td>${esc(b.customers?.full_name)}<br><small class="muted">${esc(b.customers?.mobile)}</small></td>
-        <td>${esc(hallById(b.hall_id)?.name || "—")}</td>
-        <td>${dayOf(b.event_start)}</td>
-        <td>${b.guest_count}</td>
-        <td>${money(b.estimated_total)}</td>
-        <td>${money(balanceOf(b))}</td>
-        <td><span class="badge ${b.status}">${STATUS_LABEL[b.status]}</span></td>
-        ${withActions ? `<td><div class="actions">${bookingActions(b)}</div></td>` : ""}
-      </tr>`).join("")}
-    </tbody></table></div>`;
-}
-
-function viewBookings() {
-  const list = ADM.bookings.filter(b => bkFilter === "all" || b.status === bkFilter);
-  return `
-    <div class="toolbar">
-      <select data-role="bk-filter">
-        <option value="all">Sab bookings</option>
-        ${Object.keys(STATUS_LABEL).map(s => `<option value="${s}" ${bkFilter === s ? "selected" : ""}>${STATUS_LABEL[s]}</option>`).join("")}
-      </select>
-      <button class="btn btn-em btn-sm" data-act="bk-new">+ Nayi Booking (Walk-in)</button>
-    </div>
-    <div class="panel">${bookingTable(list)}</div>
-    <div class="panel" style="--d:.1s"><h3>Booking Calendar</h3>${calendarHtml()}
-      <div class="legend">
-        <span style="--c:#c9a227">Pending</span>
-        <span style="--c:#1f7a48">Confirmed</span>
-        <span style="--c:#2a5d9c">Completed</span>
-      </div>
-    </div>`;
-}
-
-function calendarHtml() {
-  const y = calMonth.getFullYear(), m = calMonth.getMonth();
-  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
-  const todayKey = todayStr();
-  let cells = "";
-  for (let i = 0; i < first; i++) cells += `<div class="cal-cell empty"></div>`;
-  for (let d = 1; d <= days; d++) {
-    const ds = `${y}-${pad(m + 1)}-${pad(d)}`;
-    const list = ADM.bookings.filter(b => dayOf(b.event_start) === ds && (LIVE.includes(b.status) || b.status === "completed"));
-    cells += `<div class="cal-cell ${list.length ? "has" : ""} ${ds === todayKey ? "today" : ""}"><span>${d}</span>
-      ${list.map(b => `<small class="dot ${b.status}">${esc(hallById(b.hall_id)?.name || "")}</small>`).join("")}</div>`;
-  }
-  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(w => `<div class="cal-wd">${w}</div>`).join("");
-  return `
-    <div class="cal-head">
-      <button class="btn btn-soft btn-sm" data-act="cal-prev">‹</button>
-      <strong>${calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</strong>
-      <button class="btn btn-soft btn-sm" data-act="cal-next">›</button>
-    </div>
-    <div class="cal-grid">${wd}${cells}</div>`;
-}
-
-async function setBookingStatus(id, to) {
-  if ((to === "cancelled" || to === "rejected") && !confirm(`Is booking ko ${STATUS_LABEL[to]} karna chahte hain?`)) return;
-  const { error } = await sb.from("bookings").update({ status: to }).eq("id", id);
-  if (error) return toast(friendly(error), "bad");
-  toast(`Booking ${STATUS_LABEL[to].toLowerCase()} ho gayi.`);
-  await refresh();
-}
-
-function openBookingForm() {
-  const hallOpts = ADM.halls.map(h => `<option value="${h.id}">${esc(h.name)} (${h.guest_capacity} guest tak)</option>`).join("");
-  const pkgOpts = `<option value="">Koi package nahi</option>` + ADM.packages.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("");
-  const evOpts = Object.keys(EVENT_LABEL).map(k => `<option value="${k}">${EVENT_LABEL[k]}</option>`).join("");
-  openModal("Nayi Booking (Walk-in)", `
-    <div class="grid2">
-      <div class="field"><label>Customer Name</label><input name="name" required /></div>
-      <div class="field"><label>Mobile</label><input name="mobile" required /></div>
-      <div class="field"><label>Event Type</label><select name="eventType">${evOpts}</select></div>
-      <div class="field"><label>Hall</label><select name="hallId">${hallOpts}</select></div>
-      <div class="field"><label>Date</label><input name="date" type="date" min="${todayStr()}" required /></div>
-      <div class="field"><label>Guests</label><input name="guests" type="number" min="1" required /></div>
-      <div class="field"><label>Package</label><select name="pkgId">${pkgOpts}</select></div>
-    </div>
-    <div class="field"><label>Requirements</label><input name="requirements" /></div>`,
-    async fd => {
-      const name = fd.get("name").trim(), mobile = fd.get("mobile").trim(), date = fd.get("date");
-      const hall = hallById(fd.get("hallId")), pkg = pkgById(fd.get("pkgId")) || null;
-      const guests = Number(fd.get("guests"));
-      if (name.length < 2 || !mobile || !date) return "Naam, mobile aur date zaroori hain.";
-      if (date < todayStr()) return "Past date select nahi ho sakti.";
-      if (!hall) return "Hall select karein.";
-      if (guests < 1 || guests > hall.guest_capacity) return `Guests 1 se ${hall.guest_capacity} ke beech hon.`;
-
-      const avail = await sb.rpc("get_hall_availability", {
-        p_tenant_id: ADM.tenant.id, p_hall_id: hall.id, p_from: dayStart(date), p_to: dayStart(nextDay(date))
-      });
-      if (avail.error) return friendly(avail.error);
-      if (avail.data.length) return "Is date par hall pehle se booked hai.";
-
-      let { data: cust } = await sb.from("customers").select("id")
-        .eq("tenant_id", ADM.tenant.id).eq("mobile", mobile).limit(1).maybeSingle();
-      if (!cust) {
-        const r = await sb.from("customers").insert({ tenant_id: ADM.tenant.id, full_name: name, mobile }).select("id").single();
-        if (r.error) return friendly(r.error);
-        cust = r.data;
-      }
-      const { error } = await sb.from("bookings").insert({
-        tenant_id: ADM.tenant.id, customer_id: cust.id, hall_id: hall.id,
-        package_id: pkg ? pkg.id : null, event_type: fd.get("eventType"),
-        event_start: dayStart(date), event_end: dayStart(nextDay(date)),
-        guest_count: guests, status: "confirmed",
-        estimated_total: Number(hall.base_price) + (pkg ? Number(pkg.price) : 0),
-        special_requirements: fd.get("requirements") || null
-      });
-      if (error) return friendly(error);
-      toast("Booking save ho gayi.");
-      await refresh();
-      return null;
-    });
-}
-
-function openPayment(id) {
-  const b = ADM.bookings.find(x => x.id === id);
-  if (!b) return;
-  const bal = balanceOf(b), paid = paidOf(b);
-  openModal(`Payment · ${b.booking_no}`, `
-    <div class="stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
-      <div class="stat" style="padding:14px"><small>Total</small><strong style="font-size:1.1rem">${money(b.estimated_total)}</strong></div>
-      <div class="stat" style="padding:14px"><small>Received</small><strong style="font-size:1.1rem">${money(paid)}</strong></div>
-      <div class="stat accent" style="padding:14px"><small>Remaining</small><strong style="font-size:1.1rem">${money(bal)}</strong></div>
-    </div>
-    <div class="grid2">
-      <div class="field"><label>Kind</label>
-        <select name="kind"><option value="advance">Advance</option><option value="partial">Partial</option><option value="final">Final</option><option value="refund">Refund</option></select></div>
-      <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" required /></div>
-      <div class="field"><label>Method</label>
-        <select name="method">${Object.keys(METHOD_LABEL).map(k => `<option value="${k}">${METHOD_LABEL[k]}</option>`).join("")}</select></div>
-      <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
-    </div>
-    <div class="field"><label>Reference / Note</label><input name="notes" /></div>`,
-    async fd => {
-      const amount = Number(fd.get("amount")), kind = fd.get("kind");
-      if (!(amount > 0)) return "Amount 0 se zyada honi chahiye.";
-      if (kind === "refund" && amount > paid) return `Refund ${money(paid)} se zyada nahi ho sakta.`;
-      if (kind !== "refund" && amount > bal) return `Amount remaining balance (${money(bal)}) se zyada hai.`;
-      const { error } = await sb.from("payments").insert({
-        tenant_id: ADM.tenant.id, booking_id: b.id, kind, amount,
-        method: fd.get("method"), received_on: fd.get("date") || todayStr(), notes: fd.get("notes") || null
-      });
-      if (error) return friendly(error);
-      toast("Payment record ho gayi.");
-      await refresh();
-      return null;
-    });
-}
-
-/* ---------- Halls ---------- */
-function viewHalls() {
-  return `
-    <div class="toolbar"><button class="btn btn-em btn-sm" data-act="hall-new">+ Naya Hall</button></div>
-    <div class="panel"><div class="table-wrap"><table>
-      <thead><tr><th>Photos</th><th>Name</th><th>Total Guest</th><th>Location</th><th>Per Head</th><th>Website</th><th>Actions</th></tr></thead>
-      <tbody>${ADM.halls.length ? ADM.halls.map((h, i) => `
-        <tr style="--i:${i}">
-          <td>${h.image_paths?.length
-            ? `<img class="thumb" src="${esc(imageUrl(h.image_paths[0]))}" alt="" /><div class="muted" style="font-size:.74rem;margin-top:4px">${h.image_paths.length} photo</div>`
-            : `<div class="thumb ph">🏛️</div>`}</td>
-          <td><b>${esc(h.name)}</b></td>
-          <td>${h.guest_capacity}</td>
-          <td>${esc(h.location || "—")}</td>
-          <td>${money(h.base_price)}</td>
-          <td>${h.is_published ? `<span class="badge published">Published</span>` : `<span class="badge hidden">Hidden</span>`}</td>
-          <td><div class="actions">
-            <button class="btn btn-soft btn-sm" data-act="hall-edit" data-id="${h.id}">Edit</button>
-            <button class="btn btn-danger btn-sm" data-act="hall-del" data-id="${h.id}">Delete</button>
-          </div></td>
-        </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi hall nahi.</td></tr>`}
-      </tbody></table></div></div>`;
-}
-
-function hallForm(h = {}) {
-  const existing = h.image_paths || [];
-  return `
-    <div class="grid2">
-      <div class="field"><label>Hall Name</label><input name="name" value="${esc(h.name || "")}" required /></div>
-      <div class="field"><label>Total Guest</label><input name="capacity" type="number" min="1" value="${h.guest_capacity || ""}" required /></div>
-      <div class="field"><label>Location</label><input name="location" value="${esc(h.location || "")}" placeholder="Jaise: Model Town, Faisalabad" /></div>
-      <div class="field"><label>Per Head Price (PKR)</label><input name="price" type="number" min="0" value="${h.base_price ?? ""}" required /></div>
-      <div class="field"><label>Website par dikhayen?</label>
-        <select name="published"><option value="yes" ${h.is_published !== false ? "selected" : ""}>Haan</option><option value="no" ${h.is_published === false ? "selected" : ""}>Nahi</option></select></div>
-    </div>
-    ${existing.length ? `
-      <div class="field"><label>Maujooda photos (hatane ke liye tick karein)</label>
-        <div class="thumbs">${existing.map(p => `
-          <div class="thumb-pick">
-            <img src="${esc(imageUrl(p))}" alt="" />
-            <span><input type="checkbox" name="remove" value="${esc(p)}" /> Remove</span>
-          </div>`).join("")}
-        </div>
-      </div>` : ""}
-    <div class="field"><label>Photos add karein (ek se zyada select kar sakte hain, max ${MAX_HALL_PHOTOS}, JPG/PNG/WEBP, har photo 5 MB tak)</label>
-      <input name="images" type="file" accept="image/*" multiple /></div>
-    <div class="field"><label>Facilities (comma se alag karein)</label><input name="facilities" value="${esc((h.facilities || []).join(", "))}" /></div>`;
-}
-
-function openHall(id) {
-  const h = id ? hallById(id) : null;
-  openModal(h ? "Hall Edit Karein" : "Naya Hall", hallForm(h || {}), async fd => {
-    const name = fd.get("name").trim();
-    const capacity = Number(fd.get("capacity"));
-    const price = Number(fd.get("price"));
-    const location = (fd.get("location") || "").trim();
-    if (name.length < 2) return "Hall ka naam likhein.";
-    if (!(capacity > 0)) return "Total guest 1 se zyada hone chahiye.";
-    if (!(price >= 0)) return "Per head price sahi likhein.";
-
-    // Purani photos jo remove karni hain, unhe hata dein
-    const removed = fd.getAll("remove");
-    let paths = (h?.image_paths || []).filter(p => !removed.includes(p));
-
-    // Nayi photos upload karein
-    const files = fd.getAll("images").filter(f => f && f.size > 0);
-    if (paths.length + files.length > MAX_HALL_PHOTOS)
-      return `Ek hall ke liye maximum ${MAX_HALL_PHOTOS} photos ho sakti hain.`;
-
-    try {
-      for (let i = 0; i < files.length; i++) {
-        q("#mMsg").textContent = `Photos upload ho rahi hain (${i + 1}/${files.length})...`;
-        paths.push(await uploadImage(files[i]));
-      }
-    } catch (ex) { return ex.message; }
-    q("#mMsg").textContent = "";
-
-    const row = {
-      tenant_id: ADM.tenant.id,
-      name,
-      guest_capacity: capacity,
-      base_price: price,
-      location: location || null,
-      size_sqft: null,
-      facilities: (fd.get("facilities") || "").split(",").map(s => s.trim()).filter(Boolean),
-      is_published: fd.get("published") === "yes",
-      image_paths: paths
-    };
-    const res = h ? await sb.from("halls").update(row).eq("id", h.id) : await sb.from("halls").insert(row);
-    if (res.error) return friendly(res.error);
-    toast(h ? "Hall update ho gaya." : "Naya hall add ho gaya.");
-    await refresh();
-    return null;
-  });
-}
-
-async function uploadImage(file) {
-  const ext = file.name.split(".").pop().toLowerCase();
-  if (!["jpg", "jpeg", "png", "webp"].includes(ext)) throw new Error("Sirf JPG, PNG ya WEBP image upload karein.");
-  if (file.size > 5 * 1024 * 1024) throw new Error(`"${file.name}" 5 MB se bari hai.`);
-  const path = `${ADM.tenant.id}/halls/${crypto.randomUUID()}.${ext}`;
-  const { error } = await sb.storage.from("tenant-media").upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw new Error(friendly(error));
-  return path;
-}
-
-async function deleteHall(id) {
-  if (!confirm("Is hall ko delete karna chahte hain?")) return;
-  const { error } = await sb.from("halls").delete().eq("id", id);
-  if (error) return toast(friendly(error) + " Ya hall ko 'Hidden' kar dein.", "bad");
-  toast("Hall delete ho gaya.", "warn");
-  await refresh();
-}
-
-/* ---------- Packages ---------- */
-function viewPackages() {
-  return `
-    <div class="toolbar"><button class="btn btn-em btn-sm" data-act="pkg-new">+ Naya Package</button></div>
-    <div class="panel"><div class="table-wrap"><table>
-      <thead><tr><th>Name</th><th>Event</th><th>Price</th><th>Menu</th><th>Decoration</th><th>Website</th><th>Actions</th></tr></thead>
-      <tbody>${ADM.packages.length ? ADM.packages.map((p, i) => `
-        <tr style="--i:${i}">
-          <td><b>${esc(p.name)}</b></td><td>${EVENT_LABEL[p.event_type] || "—"}</td><td>${money(p.price)}</td>
-          <td>${esc(p.menu_details || "—")}</td><td>${esc(p.decoration || "—")}</td>
-          <td>${p.is_published ? `<span class="badge published">Published</span>` : `<span class="badge hidden">Hidden</span>`}</td>
-          <td><div class="actions">
-            <button class="btn btn-soft btn-sm" data-act="pkg-edit" data-id="${p.id}">Edit</button>
-            <button class="btn btn-danger btn-sm" data-act="pkg-del" data-id="${p.id}">Delete</button>
-          </div></td>
-        </tr>`).join("") : `<tr><td colspan="7" class="empty">Koi package nahi.</td></tr>`}
-      </tbody></table></div></div>`;
-}
-
-function packageForm(p = {}) {
-  const ev = Object.keys(EVENT_LABEL).map(k => `<option value="${k}" ${p.event_type === k ? "selected" : ""}>${EVENT_LABEL[k]}</option>`).join("");
-  return `
-    <div class="grid2">
-      <div class="field"><label>Package Name</label><input name="name" value="${esc(p.name || "")}" required /></div>
-      <div class="field"><label>Event Type</label><select name="eventType">${ev}</select></div>
-      <div class="field"><label>Price (PKR)</label><input name="price" type="number" min="0" value="${p.price ?? ""}" required /></div>
-      <div class="field"><label>Website par dikhayen?</label>
-        <select name="published"><option value="yes" ${p.is_published !== false ? "selected" : ""}>Haan</option><option value="no" ${p.is_published === false ? "selected" : ""}>Nahi</option></select></div>
-      <div class="field"><label>Menu Details</label><input name="menu" value="${esc(p.menu_details || "")}" /></div>
-      <div class="field"><label>Decoration</label><input name="decoration" value="${esc(p.decoration || "")}" /></div>
-      <div class="field"><label>Stage Setup</label><input name="stage" value="${esc(p.stage_setup || "")}" /></div>
-      <div class="field"><label>Seating Arrangement</label><input name="seating" value="${esc(p.seating_arrangement || "")}" /></div>
-    </div>`;
-}
-
-function openPackage(id) {
-  const p = id ? pkgById(id) : null;
-  openModal(p ? "Package Edit Karein" : "Naya Package", packageForm(p || {}), async fd => {
-    const name = fd.get("name").trim(), price = Number(fd.get("price"));
-    if (name.length < 2) return "Package ka naam likhein.";
-    if (!(price >= 0)) return "Price sahi likhein.";
-    const row = {
-      tenant_id: ADM.tenant.id, name, price,
-      event_type: fd.get("eventType"),
-      is_published: fd.get("published") === "yes",
-      menu_details: fd.get("menu") || null, decoration: fd.get("decoration") || null,
-      stage_setup: fd.get("stage") || null, seating_arrangement: fd.get("seating") || null
-    };
-    const res = p ? await sb.from("packages").update(row).eq("id", p.id) : await sb.from("packages").insert(row);
-    if (res.error) return friendly(res.error);
-    toast(p ? "Package update ho gaya." : "Naya package add ho gaya.");
-    await refresh();
-    return null;
-  });
-}
-
-async function deletePackage(id) {
-  if (!confirm("Is package ko delete karna chahte hain? Purani bookings mein yeh 'None' ho jayega.")) return;
-  const { error } = await sb.from("packages").delete().eq("id", id);
-  if (error) return toast(friendly(error), "bad");
-  toast("Package delete ho gaya.", "warn");
-  await refresh();
-}
-
-/* ---------- Customers ---------- */
-function viewCustomers() {
-  const map = {};
-  ADM.bookings.forEach(b => {
-    const c = b.customers;
-    if (!c) return;
-    if (!map[c.id]) map[c.id] = { name: c.full_name, mobile: c.mobile, count: 0, spent: 0, balance: 0 };
-    const row = map[c.id];
-    row.count++;
-    if (!["rejected", "cancelled"].includes(b.status)) {
-      row.spent += Number(b.estimated_total);
-      row.balance += balanceOf(b);
-    }
-  });
-  const list = Object.values(map);
-  return `<div class="panel"><div class="table-wrap"><table>
-    <thead><tr><th>Name</th><th>Mobile</th><th>Bookings</th><th>Total</th><th>Balance Due</th></tr></thead>
-    <tbody>${list.length ? list.map((c, i) => `
-      <tr style="--i:${i}"><td><b>${esc(c.name)}</b></td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.spent)}</td><td>${money(c.balance)}</td></tr>`).join("")
-      : `<tr><td colspan="5" class="empty">Koi customer nahi.</td></tr>`}
-    </tbody></table></div></div>`;
-}
-
-/* ---------- Payments ---------- */
-function viewPayments() {
-  const rows = [];
-  ADM.bookings.forEach(b => (b.payments || []).forEach(p => rows.push({ b, p })));
-  rows.sort((a, c) => c.p.received_on.localeCompare(a.p.received_on));
-  const due = ADM.bookings.filter(b => ["confirmed", "completed"].includes(b.status) && balanceOf(b) > 0);
-  return `
-    <div class="panel"><h3>Pending Payments</h3><div class="table-wrap"><table>
-      <thead><tr><th>Booking</th><th>Customer</th><th>Date</th><th>Total</th><th>Remaining</th><th></th></tr></thead>
-      <tbody>${due.length ? due.map((b, i) => `
-        <tr style="--i:${i}"><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td><td>${dayOf(b.event_start)}</td>
-          <td>${money(b.estimated_total)}</td><td><b>${money(balanceOf(b))}</b></td>
-          <td><button class="btn btn-gold btn-sm" data-act="bk-pay" data-id="${b.id}">Record Payment</button></td></tr>`).join("")
-        : `<tr><td colspan="6" class="empty">Koi pending payment nahi.</td></tr>`}
-      </tbody></table></div></div>
-    <div class="panel" style="--d:.1s"><h3>Payment History</h3><div class="table-wrap"><table>
-      <thead><tr><th>Date</th><th>Booking</th><th>Customer</th><th>Kind</th><th>Method</th><th>Amount</th><th>Note</th><th></th></tr></thead>
-      <tbody>${rows.length ? rows.map(({ b, p }, i) => `
-        <tr style="--i:${i}"><td>${p.received_on}</td><td>${esc(b.booking_no)}</td><td>${esc(b.customers?.full_name)}</td>
-          <td>${p.kind}</td><td>${METHOD_LABEL[p.method] || p.method}</td>
-          <td>${p.kind === "refund" ? "−" : ""}${money(p.amount)}</td><td>${esc(p.notes)}</td>
-          <td><button class="btn btn-danger btn-sm" data-act="pay-del" data-id="${p.id}">Delete</button></td></tr>`).join("")
-        : `<tr><td colspan="8" class="empty">Koi payment record nahi.</td></tr>`}
-      </tbody></table></div></div>`;
-}
-
-async function deletePayment(id) {
-  if (!confirm("Yeh payment record delete karna chahte hain?")) return;
-  const { error } = await sb.from("payments").delete().eq("id", id);
-  if (error) return toast(friendly(error), "bad");
-  toast("Payment delete ho gayi.", "warn");
-  await refresh();
-}
-
-/* ---------- Expenses ---------- */
-function viewExpenses() {
-  const total = ADM.expenses.reduce((s, x) => s + Number(x.amount), 0);
-  return `
-    <div class="panel"><h3>Naya Expense</h3>
-      <form class="inline-form" data-form="expense">
-        <div class="field"><label>Category</label><input name="category" required placeholder="Electricity, Decor..." /></div>
-        <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" required /></div>
-        <div class="field"><label>Date</label><input name="date" type="date" value="${todayStr()}" /></div>
-        <div class="field"><label>Note</label><input name="note" /></div>
-        <div class="field"><button class="btn btn-em btn-sm" type="submit">Add Expense</button></div>
-      </form>
-    </div>
-    <div class="panel" style="--d:.1s"><h3>Expense Records <span class="badge published">Total ${money(total)}</span></h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
-        <tbody>${ADM.expenses.length ? ADM.expenses.map((x, i) => `
-          <tr style="--i:${i}"><td>${x.spent_on}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.description)}</td>
-            <td><button class="btn btn-danger btn-sm" data-act="exp-del" data-id="${x.id}">Delete</button></td></tr>`).join("")
-          : `<tr><td colspan="5" class="empty">Koi expense nahi.</td></tr>`}
-        </tbody></table></div></div>`;
-}
-
-async function deleteExpense(id) {
-  if (!confirm("Yeh expense delete karna chahte hain?")) return;
-  const { error } = await sb.from("expenses").delete().eq("id", id);
-  if (error) return toast(friendly(error), "bad");
-  toast("Expense delete ho gaya.", "warn");
-  await refresh();
-}
-
-/* ---------- Reports ---------- */
-function viewReports() {
-  const yNow = new Date().getFullYear();
-  const years = [yNow - 2, yNow - 1, yNow, yNow + 1];
-  const months = Array.from({ length: 12 }, (_, i) => {
-    const key = `${reportYear}-${pad(i + 1)}`;
-    const income = incomeIn(key), exp = expensesIn(key);
-    return { label: new Date(reportYear, i, 1).toLocaleDateString("en-US", { month: "short" }), income, exp, net: income - exp };
-  });
-  const totals = months.reduce((t, m) => ({ income: t.income + m.income, exp: t.exp + m.exp, net: t.net + m.net }), { income: 0, exp: 0, net: 0 });
-  const max = Math.max(1, ...months.map(m => m.income));
-  const cnt = s => ADM.bookings.filter(b => b.status === s).length;
-  return `
-    <div class="toolbar">
-      <select data-role="report-year">${years.map(y => `<option value="${y}" ${y === reportYear ? "selected" : ""}>${y}</option>`).join("")}</select>
-    </div>
-    <div class="stats">
-      ${stat("Income (received)", totals.income, true, true, 0)}
-      ${stat("Expenses", totals.exp, true, false, 1)}
-      ${stat("Net Profit / Loss", totals.net, true, false, 2)}
-      ${stat("Completed Bookings", cnt("completed"), false, false, 3)}
-    </div>
-    <div class="panel"><h3>Monthly Income</h3>
+      <h3>Monthly Revenue <span class="muted" style="font-size:.8rem;font-weight:500">Pichle 12 mahine</span></h3>
       <div class="bars">${months.map((m, i) => `
-        <div class="bar-col"><div class="bar" style="--h:${Math.max(3, Math.round(m.income / max * 100))}%;--d:${i * 0.05}s"><span>${m.income ? money(m.income) : ""}</span></div><small>${m.label}</small></div>`).join("")}
-      </div></div>
-    <div class="panel" style="--d:.1s"><h3>Profit &amp; Loss — ${reportYear}</h3><div class="table-wrap"><table>
-      <thead><tr><th>Month</th><th>Income</th><th>Expenses</th><th>Net</th></tr></thead>
-      <tbody>
-        ${months.map((m, i) => `<tr style="--i:${i}"><td>${m.label}</td><td>${money(m.income)}</td><td>${money(m.exp)}</td>
-          <td style="color:${m.net < 0 ? "var(--bad)" : "var(--ok)"};font-weight:600">${money(m.net)}</td></tr>`).join("")}
-        <tr style="font-weight:700;background:#faf7ef"><td>Total</td><td>${money(totals.income)}</td><td>${money(totals.exp)}</td><td>${money(totals.net)}</td></tr>
-      </tbody></table></div></div>
-    <div class="panel" style="--d:.2s"><h3>Booking Status Summary</h3><div class="table-wrap"><table>
-      <thead><tr><th>Status</th><th>Count</th></tr></thead>
-      <tbody>${Object.keys(STATUS_LABEL).map((s, i) => `<tr style="--i:${i}"><td><span class="badge ${s}">${STATUS_LABEL[s]}</span></td><td>${cnt(s)}</td></tr>`).join("")}</tbody>
-    </table></div></div>`;
+        <div class="bcol"><div class="bar" style="--h:${Math.max(4, Math.round(m.value / max * 100))}%;--d:${i * 0.05}s">
+          <span>${m.value ? money(m.value) : ""}</span></div><small>${m.label}</small></div>`).join("")}
+      </div>
+    </div>
+    <div class="panel" style="--d:.2s">
+      <h3>Recent Activity</h3>
+      ${recent.length ? `<ul class="act-list">${recent.map(a => `
+        <li><span>${esc(a.action)}</span><small>${ftime(a.created_at)}</small></li>`).join("")}</ul>`
+        : `<div class="empty">Abhi koi activity nahi.</div>`}
+    </div>`;
 }
 
-/* ---------- Website Settings ---------- */
-function viewSettings() {
-  const t = ADM.tenant;
-  const ws = ADM.websiteSettings || {};
+/* ===================== MARQUEES ===================== */
+function vMarquees() {
   return `
-    <div class="panel"><h3>Business Information</h3>
-      <form data-form="settings">
-        <div class="grid2">
-          <div class="field"><label>Business Name</label><input name="business_name" value="${esc(t.business_name)}" required /></div>
-          <div class="field"><label>Tagline</label><input name="tagline" value="${esc(t.tagline)}" /></div>
-          <div class="field"><label>Phone</label><input name="phone" value="${esc(t.phone)}" /></div>
-          <div class="field"><label>WhatsApp</label><input name="whatsapp" value="${esc(t.whatsapp)}" /></div>
-          <div class="field"><label>Email</label><input name="email" value="${esc(t.email)}" /></div>
-          <div class="field"><label>Google Maps Link (https://)</label><input name="google_maps_url" value="${esc(t.google_maps_url)}" /></div>
-        </div>
-        <div class="field"><label>Address</label><input name="address" value="${esc(t.address)}" /></div>
-        <h3 style="margin:18px 0 12px;font-size:1.05rem">Home Page Text</h3>
-        <div class="field"><label>Hero Title (comma se do lines banayein)</label><input name="hero_title" value="${esc(ws.hero_title)}" /></div>
-        <div class="field"><label>Hero Subtitle</label><input name="hero_subtitle" value="${esc(ws.hero_subtitle)}" /></div>
-        <button class="btn btn-em" type="submit">Save Settings</button>
-      </form>
-    </div>`;
+    <div class="toolbar">
+      <select data-f="tStatus">
+        ${["all", "pending", "approved", "suspended", "rejected"].map(s =>
+          `<option value="${s}" ${S.tFilter === s ? "selected" : ""}>${s === "all" ? "Sab marquees" : cap(s)}</option>`).join("")}
+      </select>
+      <input class="search" data-search="t" placeholder="Naam, slug ya owner email se dhoondein" value="${esc(S.tSearch)}" />
+      <span class="muted">Total: ${S.tenants.length}</span>
+    </div>
+    <div class="panel"><div class="tw" id="tbl"></div></div>`;
+}
+
+function tActions(t) {
+  const b = (act, label, cls) => `<button class="btn sm ${cls}" data-act="${act}" data-id="${t.tenant_id}">${label}</button>`;
+  const out = [];
+  if (t.status === "pending") out.push(b("t-approve", "Approve", "primary"), b("t-reject", "Reject", "danger"));
+  if (t.status === "approved") out.push(b("t-suspend", "Deactivate", "danger"));
+  if (t.status === "suspended" || t.status === "rejected") out.push(b("t-approve", "Activate", "primary"));
+  out.push(b("t-extend", "Extend", "gold"), b("t-detail", "Details", "ghost"));
+  return out.join("");
+}
+
+function updateMarquees() {
+  const s = S.tSearch.toLowerCase();
+  const list = S.tenants.filter(t =>
+    (S.tFilter === "all" || t.status === S.tFilter) &&
+    (!s || [t.business_name, t.slug, t.owner_email].some(x => (x || "").toLowerCase().includes(s))));
+  q("#tbl").innerHTML = list.length ? `<table>
+    <thead><tr><th>Marquee</th><th>Owner</th><th>Status</th><th>Website</th><th>Active Till</th><th>Actions</th></tr></thead>
+    <tbody>${list.map((t, i) => `
+      <tr style="--i:${i}">
+        <td><b>${esc(t.business_name)}</b><br><small>${esc(t.slug)}</small></td>
+        <td>${esc(t.owner_email || "—")}</td>
+        <td>${badge(t.status)}</td>
+        <td>${t.is_operational ? '<span class="badge ok">Live</span>' : '<span class="badge off">Band</span>'}</td>
+        <td>${fdate(t.active_until)}</td>
+        <td><div class="actions">${tActions(t)}</div></td>
+      </tr>`).join("")}
+    </tbody></table>` : `<div class="empty">Koi marquee nahi mila.</div>`;
+}
+
+async function setTenant(id, status, reason = null) {
+  const { error } = await sb.rpc("admin_set_tenant_status", { p_tenant_id: id, p_status: status, p_reason: reason });
+  if (error) return toast(friendly(error), "bad");
+  toast(`Status "${status}" set ho gaya.`);
+  await refresh();
+}
+
+function suspendTenant(id) {
+  const reason = prompt("Account deactivate karne ki wajah (optional):", "");
+  if (reason === null) return;
+  setTenant(id, "suspended", reason || null);
+}
+
+function rejectTenant(id) {
+  if (!confirm("Is marquee ki registration reject karein?")) return;
+  setTenant(id, "rejected", "Registration reject");
+}
+
+async function openDetail(id) {
+  const t = S.tenants.find(x => x.tenant_id === id);
+  if (!t) return;
+  const count = async tbl => (await sb.from(tbl).select("id", { count: "exact", head: true }).eq("tenant_id", id)).count || 0;
+  const [h, pk, b] = await Promise.all([count("halls"), count("packages"), count("bookings")]);
+  openModal(t.business_name, `
+    <div class="kv">
+      <div><small>Slug</small><b>${esc(t.slug)}</b></div>
+      <div><small>Owner email</small><b>${esc(t.owner_email || "—")}</b></div>
+      <div><small>Phone</small><b>${esc(t.phone || "—")}</b></div>
+      <div><small>Address</small><b>${esc(t.address || "—")}</b></div>
+      <div><small>Status</small>${badge(t.status)}</div>
+      <div><small>Website</small><b>${t.is_operational ? "Live" : "Band"}</b></div>
+      <div><small>Active till</small><b>${fdate(t.active_until)}</b></div>
+      <div><small>Registered</small><b>${fdate(t.created_at)}</b></div>
+      <div><small>Halls</small><b>${h}</b></div>
+      <div><small>Packages</small><b>${pk}</b></div>
+      <div><small>Bookings</small><b>${b}</b></div>
+    </div>
+    <a class="link" href="index.html?t=${encodeURIComponent(t.slug)}" target="_blank">Website kholein →</a>`, null);
+}
+
+function openExtend(id) {
+  const t = S.tenants.find(x => x.tenant_id === id);
+  if (!t) return;
+  const plans = S.plans.filter(p => p.is_active);
+  if (!plans.length) return toast("Pehle Plans section mein price set karke plan active karein.", "warn");
+  openModal(`Extend · ${t.business_name}`, `
+    <p class="muted" style="margin-bottom:14px">Ye payment record hoga aur foran verify ho kar subscription extend hogi.</p>
+    <div class="grid2">
+      <div class="field"><label>Plan</label>
+        <select name="plan">${plans.map(p => `<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join("")}</select></div>
+      <div class="field"><label>Amount (PKR)</label><input name="amount" type="number" min="1" value="${plans[0].price}" required /></div>
+      <div class="field"><label>Method</label>
+        <select name="method">
+          <option value="bank_transfer">Bank Transfer</option><option value="easypaisa">Easypaisa</option>
+          <option value="jazzcash">JazzCash</option><option value="cash">Cash</option><option value="other">Other</option>
+        </select></div>
+      <div class="field"><label>Date</label><input name="paid_on" type="date" value="${todayStr()}" /></div>
+    </div>
+    <div class="field"><label>Reference / Transaction ID</label><input name="reference" required placeholder="Jaise: TRX-12345" /></div>`,
+    async fd => {
+      const plan = plans.find(p => p.id === fd.get("plan"));
+      const amount = Number(fd.get("amount"));
+      const ref = (fd.get("reference") || "").trim();
+      if (!(amount > 0)) return "Amount sahi likhein.";
+      if (ref.length < 3) return "Reference (kam az kam 3 huroof) likhein.";
+      const ins = await sb.from("subscription_payments").insert({
+        tenant_id: id, plan_id: plan.id, amount, method: fd.get("method"),
+        reference: ref, paid_on: fd.get("paid_on") || todayStr(), currency: "PKR"
+      }).select("id").single();
+      if (ins.error) return friendly(ins.error);
+      const v = await sb.rpc("verify_subscription_payment", { p_payment_id: ins.data.id });
+      if (v.error) return friendly(v.error);
+      toast("Subscription extend ho gayi.");
+      await refresh();
+      return null;
+    }, "Extend karein");
+}
+
+/* ===================== CLIENTS ===================== */
+function vClients() {
+  return `
+    <div class="toolbar">
+      <select data-f="cRole">
+        ${["all", "owner", "customer", "master_admin"].map(r =>
+          `<option value="${r}" ${S.cFilter === r ? "selected" : ""}>${r === "all" ? "Sab users" : BADGE[r][1]}</option>`).join("")}
+      </select>
+      <span class="muted">Total users: ${S.clients.length}</span>
+    </div>
+    <div class="panel"><div class="tw" id="ctbl"></div></div>`;
+}
+
+function updateClients() {
+  const list = S.clients.filter(c => S.cFilter === "all" || c.role === S.cFilter);
+  q("#ctbl").innerHTML = list.length ? `<table>
+    <thead><tr><th>Naam</th><th>Email</th><th>Role</th><th>Marquee</th><th>Joined</th></tr></thead>
+    <tbody>${list.map((c, i) => `
+      <tr style="--i:${i}">
+        <td><b>${esc(c.full_name || "—")}</b></td>
+        <td>${esc(c.email || "—")}</td>
+        <td>${badge(c.role)}</td>
+        <td>${esc(c.business_name || "—")}</td>
+        <td>${fdate(c.joined_at)}</td>
+      </tr>`).join("")}
+    </tbody></table>` : `<div class="empty">Koi user nahi mila.</div>`;
+}
+
+/* ===================== SUBSCRIPTIONS ===================== */
+function vSubs() {
+  return `
+    <div class="toolbar">
+      <button class="btn danger" data-act="s-expire">Lapsed subscriptions expire karein</button>
+      <span class="muted">Ye un subscriptions ko expired mark karta hai jinki date guzar chuki hai.</span>
+    </div>
+    <div class="panel"><div class="tw">${S.subs.length ? `<table>
+      <thead><tr><th>Marquee</th><th>Plan</th><th>Status</th><th>Shuru</th><th>Khatam</th><th>Baaqi</th><th>Action</th></tr></thead>
+      <tbody>${S.subs.map((s, i) => {
+        const left = daysLeft(s.ends_at);
+        const st = s.status === "active" && left <= 0 ? "expired" : s.status;
+        return `<tr style="--i:${i}">
+          <td><b>${esc(s.tenants?.business_name || "—")}</b><br><small>${esc(s.tenants?.slug || "")}</small></td>
+          <td>${esc(s.subscription_plans?.name || "—")}</td>
+          <td>${badge(st)}</td>
+          <td>${fdate(s.starts_at)}</td>
+          <td>${fdate(s.ends_at)}</td>
+          <td>${left > 0 ? `${left} din` : "Khatam"}</td>
+          <td><button class="btn sm gold" data-act="t-extend" data-id="${s.tenant_id}">Extend</button></td>
+        </tr>`;
+      }).join("")}</tbody></table>` : `<div class="empty">Abhi koi subscription nahi.</div>`}</div></div>`;
+}
+
+async function expireNow() {
+  const { data, error } = await sb.rpc("expire_lapsed_subscriptions");
+  if (error) return toast(friendly(error), "bad");
+  toast(`${data} subscription(s) expire ki gayi.`);
+  await refresh();
+}
+
+/* ===================== PLANS ===================== */
+function vPlans() {
+  return `<div class="plans">${S.plans.map((p, i) => `
+    <form class="panel plan" data-form="plan" data-id="${p.id}" style="--d:${i * .1}s">
+      <h3>${esc(p.name)}</h3>
+      <div class="muted" style="margin-bottom:16px">${p.duration_months} mahina ka plan</div>
+      <div class="field"><label>Naam</label><input type="text" name="name" value="${esc(p.name)}" required /></div>
+      <div class="field"><label>Price (PKR)</label><input type="number" name="price" min="0" value="${p.price}" required /></div>
+      <label class="check"><input type="checkbox" name="is_active" ${p.is_active ? "checked" : ""} /> Active (marquees ko dikhayen)</label>
+      <button class="btn primary block" type="submit">Save</button>
+    </form>`).join("")}</div>`;
+}
+
+/* ===================== PAYMENTS ===================== */
+function vPays() {
+  return `
+    <div class="toolbar">
+      <select data-f="pStatus">
+        ${["claimed", "verified", "rejected", "all"].map(s =>
+          `<option value="${s}" ${S.pFilter === s ? "selected" : ""}>${s === "all" ? "Sab payments" : BADGE[s]?.[1] || cap(s)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="panel"><div class="tw" id="ptbl"></div></div>`;
+}
+
+function updatePays() {
+  const list = S.pays.filter(p => S.pFilter === "all" || p.status === S.pFilter);
+  q("#ptbl").innerHTML = list.length ? `<table>
+    <thead><tr><th>Date</th><th>Marquee</th><th>Plan</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${list.map((p, i) => `
+      <tr style="--i:${i}">
+        <td>${fdate(p.paid_on)}</td>
+        <td><b>${esc(p.tenants?.business_name || "—")}</b></td>
+        <td>${esc(p.subscription_plans?.name || "—")}</td>
+        <td><b>${money(p.amount)}</b></td>
+        <td>${esc(p.method)}</td>
+        <td>${esc(p.reference)}</td>
+        <td>${badge(p.status)}</td>
+        <td>${p.status === "claimed" ? `<div class="actions">
+          <button class="btn sm primary" data-act="p-verify" data-id="${p.id}">Verify</button>
+          <button class="btn sm danger" data-act="p-reject" data-id="${p.id}">Reject</button></div>` : "—"}</td>
+      </tr>`).join("")}
+    </tbody></table>` : `<div class="empty">Is filter mein koi payment nahi.</div>`;
+}
+
+async function verifyPay(id) {
+  if (!confirm("Is payment ko verify karke subscription activate karein?")) return;
+  const { error } = await sb.rpc("verify_subscription_payment", { p_payment_id: id });
+  if (error) return toast(friendly(error), "bad");
+  toast("Payment verify ho gayi, subscription active.");
+  await refresh();
+}
+
+async function rejectPay(id) {
+  const reason = prompt("Reject karne ki wajah likhein:");
+  if (!reason) return;
+  const { error } = await sb.from("subscription_payments").update({ status: "rejected", rejection_reason: reason }).eq("id", id);
+  if (error) return toast(friendly(error), "bad");
+  toast("Payment reject ho gayi.", "warn");
+  await refresh();
+}
+
+/* ===================== ACTIVITY ===================== */
+function vActs() {
+  return `<div class="panel"><div class="tw">${S.acts.length ? `<table>
+    <thead><tr><th>Waqt</th><th>Action</th><th>Marquee</th><th>Details</th></tr></thead>
+    <tbody>${S.acts.map((a, i) => {
+      const t = S.tenants.find(x => x.tenant_id === a.tenant_id);
+      const meta = a.metadata && Object.keys(a.metadata).length ? JSON.stringify(a.metadata) : "—";
+      return `<tr style="--i:${i}"><td>${ftime(a.created_at)}</td><td><b>${esc(a.action)}</b></td>
+        <td>${esc(t?.business_name || "—")}</td><td><small>${esc(meta)}</small></td></tr>`;
+    }).join("")}</tbody></table>` : `<div class="empty">Abhi koi activity nahi.</div>`}</div></div>`;
+}
+
+/* ===================== SETTINGS ===================== */
+function vSettings() {
+  return `<div class="panel"><h3>Platform Settings</h3>
+    <form data-form="settings">
+      <div class="grid2">
+        ${SETTING_KEYS.map(([k, label, def]) => `
+          <div class="field"><label>${esc(label)}</label>
+            <input type="text" name="${k}" value="${esc(S.settings[k] ?? def)}" /></div>`).join("")}
+      </div>
+      <button class="btn primary" type="submit">Settings Save Karein</button>
+    </form>
+  </div>`;
 }
 
 /* ===================== MODAL ===================== */
-function openModal(title, bodyHtml, onSave) {
-  q("#modalTitle").textContent = title;
-  q("#modalBody").innerHTML = `
+function openModal(title, body, onSave, label = "Save") {
+  q("#mTitle").textContent = title;
+  q("#mBody").innerHTML = `
     <form id="mForm">
-      ${bodyHtml}
-      <div class="form-msg" id="mMsg"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-soft" id="mCancel">Cancel</button>
-        <button type="submit" class="btn btn-em" id="mSave">Save</button>
+      ${body}
+      <div class="err" id="mErr"></div>
+      <div class="mact">
+        <button type="button" class="btn ghost" id="mCancel">Band karein</button>
+        ${onSave ? `<button type="submit" class="btn primary" id="mSave">${label}</button>` : ""}
       </div>
     </form>`;
-  modalSave = onSave;
+  S.modalSave = onSave;
   q("#modal").classList.remove("hidden");
   q("#mCancel").onclick = closeModal;
-  q("#mForm").addEventListener("submit", async e => {
+  q("#mForm").onsubmit = async e => {
     e.preventDefault();
+    if (!S.modalSave) return;
     const btn = q("#mSave");
     btn.classList.add("loading");
     let err;
-    try { err = await modalSave(new FormData(e.target)); }
+    try { err = await S.modalSave(new FormData(e.target)); }
     catch (ex) { err = friendly(ex); }
     btn.classList.remove("loading");
-    if (err) { q("#mMsg").textContent = err; shakeEl(q(".modal")); }
+    if (err) q("#mErr").textContent = err;
     else closeModal();
-  });
+  };
 }
-function closeModal() { q("#modal").classList.add("hidden"); modalSave = null; }
-q("#modalClose").addEventListener("click", closeModal);
+function closeModal() { q("#modal").classList.add("hidden"); S.modalSave = null; }
+q("#mClose").addEventListener("click", closeModal);
 q("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
-/* ===================== ADMIN EVENTS ===================== */
-q("#adminContent").addEventListener("click", async e => {
+/* ===================== EVENTS ===================== */
+q("#main").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]");
   if (!b) return;
   const { act, id } = b.dataset;
   const handlers = {
-    "bk-status": () => setBookingStatus(id, b.dataset.to),
-    "bk-pay": () => openPayment(id),
-    "bk-new": () => openBookingForm(),
-    "cal-prev": () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderAdmin(); },
-    "cal-next": () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderAdmin(); },
-    "hall-new": () => openHall(null),
-    "hall-edit": () => openHall(id),
-    "hall-del": () => deleteHall(id),
-    "pkg-new": () => openPackage(null),
-    "pkg-edit": () => openPackage(id),
-    "pkg-del": () => deletePackage(id),
-    "pay-del": () => deletePayment(id),
-    "exp-del": () => deleteExpense(id)
+    "t-approve": () => setTenant(id, "approved"),
+    "t-suspend": () => suspendTenant(id),
+    "t-reject": () => rejectTenant(id),
+    "t-detail": () => openDetail(id),
+    "t-extend": () => openExtend(id),
+    "s-expire": () => expireNow(),
+    "p-verify": () => verifyPay(id),
+    "p-reject": () => rejectPay(id)
   };
   await handlers[act]?.();
 });
 
-q("#adminContent").addEventListener("change", e => {
-  if (e.target.dataset.role === "bk-filter") { bkFilter = e.target.value; renderAdmin(); }
-  if (e.target.dataset.role === "report-year") { reportYear = Number(e.target.value); renderAdmin(); }
+q("#main").addEventListener("change", e => {
+  const f = e.target.dataset.f;
+  if (f === "tStatus") { S.tFilter = e.target.value; updateMarquees(); }
+  if (f === "cRole") { S.cFilter = e.target.value; updateClients(); }
+  if (f === "pStatus") { S.pFilter = e.target.value; updatePays(); }
 });
 
-q("#adminContent").addEventListener("submit", async e => {
-  if (!e.target.dataset.form) return;
+q("#main").addEventListener("input", e => {
+  if (e.target.dataset.search === "t") { S.tSearch = e.target.value; updateMarquees(); }
+});
+
+q("#main").addEventListener("submit", async e => {
+  const form = e.target.dataset.form;
+  if (!form) return;
   e.preventDefault();
   const fd = new FormData(e.target);
 
-  if (e.target.dataset.form === "expense") {
-    const amount = Number(fd.get("amount"));
-    if (!(amount > 0)) return toast("Amount sahi likhein.", "bad");
-    const { error } = await sb.from("expenses").insert({
-      tenant_id: ADM.tenant.id, category: fd.get("category").trim(), amount,
-      spent_on: fd.get("date") || todayStr(), description: fd.get("note") || null
-    });
+  if (form === "plan") {
+    const price = Number(fd.get("price"));
+    if (!(price >= 0)) return toast("Price sahi likhein.", "bad");
+    const { error } = await sb.from("subscription_plans").update({
+      name: fd.get("name").trim(), price, is_active: fd.get("is_active") === "on"
+    }).eq("id", e.target.dataset.id);
     if (error) return toast(friendly(error), "bad");
-    toast("Expense add ho gaya.");
+    toast("Plan save ho gaya.");
     await refresh();
   }
 
-  if (e.target.dataset.form === "settings") {
-    const name = fd.get("business_name").trim();
-    if (name.length < 2) return toast("Business name likhein.", "bad");
-    const map = (fd.get("google_maps_url") || "").trim();
-    if (map && !/^https:\/\//.test(map)) return toast("Google Maps link https:// se shuru hona chahiye.", "bad");
-
-    const t = await sb.from("tenants").update({
-      business_name: name,
-      tagline: fd.get("tagline").trim() || null,
-      phone: fd.get("phone").trim() || null,
-      whatsapp: fd.get("whatsapp").trim() || null,
-      email: fd.get("email").trim() || null,
-      address: fd.get("address").trim() || null,
-      google_maps_url: map || null
-    }).eq("id", ADM.tenant.id);
-    if (t.error) return toast(friendly(t.error), "bad");
-
-    const ws = await sb.from("website_settings").upsert({
-      tenant_id: ADM.tenant.id,
-      hero_title: fd.get("hero_title").trim() || null,
-      hero_subtitle: fd.get("hero_subtitle").trim() || null
-    });
-    if (ws.error) return toast(friendly(ws.error), "bad");
-
-    const { data: t2 } = await sb.from("tenants").select("*").eq("id", ADM.tenant.id).single();
-    ADM.tenant = t2;
-    await loadAdminData();
-    toast("Settings save ho gayi hain.");
-    renderAdmin();
+  if (form === "settings") {
+    const rows = SETTING_KEYS.map(([k]) => ({ key: k, value: String(fd.get(k) ?? "").trim(), updated_by: S.me.id }));
+    const { error } = await sb.from("platform_settings").upsert(rows, { onConflict: "key" });
+    if (error) return toast(friendly(error), "bad");
+    toast("System settings save ho gayi.");
+    await refresh();
   }
 });
-
-/* ===================== INIT ===================== */
-route();
 </script>
 </body>
 </html>
